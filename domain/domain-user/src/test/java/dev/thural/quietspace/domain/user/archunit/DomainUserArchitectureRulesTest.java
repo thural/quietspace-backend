@@ -125,6 +125,17 @@ class DomainUserArchitectureRulesTest {
     }
 
     @Test
+    void photo_dependency_is_api_or_dto_only() {
+        ArchRule rule = noClasses()
+                .that().resideInAPackage("dev.thural.quietspace.domain.user..")
+                .should().dependOnClassesThat(JavaClass.Predicates.resideInAPackage("dev.thural.quietspace.domain.photo..")
+                        .and(JavaClass.Predicates.resideOutsideOfPackage("dev.thural.quietspace.domain.photo.api.."))
+                        .and(JavaClass.Predicates.resideOutsideOfPackage("dev.thural.quietspace.domain.photo.dto..")))
+                .because("DomainUser may use domain.photo only via api (ports) and dto (response views), never service internals");
+        rule.check(CLASSES);
+    }
+
+    @Test
     void has_no_cross_module_repository_dependency() {
         ArchRule rule = noClasses()
                 .that().resideInAPackage("dev.thural.quietspace.domain.user..")

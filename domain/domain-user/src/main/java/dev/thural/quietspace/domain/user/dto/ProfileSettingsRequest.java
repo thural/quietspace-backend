@@ -1,5 +1,7 @@
 package dev.thural.quietspace.domain.user.dto;
 
+import dev.thural.quietspace.domain.user.profile.ProfileSettings;
+
 import lombok.*;
 
 @Getter

@@ -167,8 +167,12 @@ class NotificationMapperTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"urn:quietspace:post", "urn:quietspace:comment", "urn:quietspace:message",
-            "urn:quietspace:user", "urn:quietspace:article"})
+    @ValueSource(strings = {
+        "urn:quietspace:post",
+        "urn:quietspace:comment",
+        "urn:quietspace:message",
+        "urn:quietspace:user",
+        "urn:quietspace:article"})
     void toResponse_shouldHandleAllEntityTypes(String type) {
         notification.setContentType(type);
         when(userPort.findUsernameById(actorId)).thenReturn("actor");

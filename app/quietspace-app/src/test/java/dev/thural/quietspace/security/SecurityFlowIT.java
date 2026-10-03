@@ -5,7 +5,7 @@ import dev.thural.quietspace.config.TestcontainersConfig;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.infra.mail.EmailService;
 import dev.thural.quietspace.shared.util.IntegrationTestHelper;
-import dev.thural.quietspace.domain.user.ProfileSettings;
+import dev.thural.quietspace.domain.user.profile.ProfileSettings;
 import dev.thural.quietspace.domain.user.User;
 import dev.thural.quietspace.domain.user.UserRepository;
 import dev.thural.quietspace.domain.user.auth.dto.AuthRequest;

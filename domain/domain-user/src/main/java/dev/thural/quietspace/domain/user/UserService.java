@@ -1,5 +1,7 @@
 package dev.thural.quietspace.domain.user;
 
+import dev.thural.quietspace.domain.user.profile.ProfileSettings;
+
 import dev.thural.quietspace.core.shared.enums.StatusType;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsRequest;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsResponse;

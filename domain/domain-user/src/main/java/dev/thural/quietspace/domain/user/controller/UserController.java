@@ -1,5 +1,7 @@
 package dev.thural.quietspace.domain.user.controller;
 
+import dev.thural.quietspace.domain.user.profile.ProfileSettings;
+
 import dev.thural.quietspace.domain.user.UserService;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsRequest;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsResponse;

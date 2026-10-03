@@ -129,8 +129,12 @@ class ReactionMapperTest {
     @Test
     void reactionRequestToEntity_shouldHandleDifferentEntityTypes() {
         // Test content addresses, including a future content kind needing no engine change
-        String[] entityTypes = {"urn:quietspace:post", "urn:quietspace:comment", "urn:quietspace:message",
-                "urn:quietspace:user", "urn:quietspace:article"};
+        String[] entityTypes = {
+            "urn:quietspace:post",
+            "urn:quietspace:comment",
+            "urn:quietspace:message",
+            "urn:quietspace:user",
+            "urn:quietspace:article"};
         
         for (String type : entityTypes) {
             // Given

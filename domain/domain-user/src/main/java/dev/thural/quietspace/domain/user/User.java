@@ -1,5 +1,7 @@
 package dev.thural.quietspace.domain.user;
 
+import dev.thural.quietspace.domain.user.profile.ProfileSettings;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import dev.thural.quietspace.core.data.entity.BaseEntity;
 import dev.thural.quietspace.core.shared.enums.Role;

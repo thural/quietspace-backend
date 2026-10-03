@@ -1,5 +1,7 @@
 package dev.thural.quietspace.domain.user.dto;
 
+import dev.thural.quietspace.domain.user.profile.ProfileSettings;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.thural.quietspace.core.shared.model.BaseResponse;
 import jakarta.validation.constraints.NotNull;

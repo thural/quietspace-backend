@@ -1,5 +1,7 @@
 package dev.thural.quietspace.domain.user;
 
+import dev.thural.quietspace.domain.user.profile.ProfileSettings;
+
 import dev.thural.quietspace.core.data.entity.BaseEntity;
 import dev.thural.quietspace.domain.photo.api.PhotoQueryPort;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
