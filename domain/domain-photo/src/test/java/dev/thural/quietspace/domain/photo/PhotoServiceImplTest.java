@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.photo;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.core.shared.exception.ImageUploadException;
 import dev.thural.quietspace.core.shared.exception.UnsupportedImageTypeException;
 import dev.thural.quietspace.domain.photo.api.PhotoUserPort;
@@ -58,7 +57,7 @@ class PhotoServiceImplTest {
                 .data(compressedData)
                 .userId(userId)
                 .entityId(userId)
-                .entityType(EntityType.USER)
+                .entityType("urn:quietspace:user")
                 .build();
     }
 
@@ -79,7 +78,7 @@ class PhotoServiceImplTest {
         verify(photoRepository).save(photoCaptor.capture());
         Photo savedPhoto = photoCaptor.getValue();
         assertThat(savedPhoto.getEntityId()).isEqualTo(userId);
-        assertThat(savedPhoto.getEntityType()).isEqualTo(EntityType.USER);
+        assertThat(savedPhoto.getEntityType()).isEqualTo("urn:quietspace:user");
     }
 
     @Test
@@ -146,7 +145,7 @@ class PhotoServiceImplTest {
         when(userProfile.currentUserId()).thenReturn(userId);
         when(imageCompressionUtil.compressImage(any(InputStream.class), anyInt())).thenThrow(new IOException("compression failed"));
 
-        assertThatThrownBy(() -> photoService.persistPhotoEntity(file, userId, EntityType.USER))
+        assertThatThrownBy(() -> photoService.persistPhotoEntity(file, userId, "urn:quietspace:user"))
                 .isInstanceOf(ImageUploadException.class)
                 .hasMessageContaining("Failed to upload");
     }

@@ -12,7 +12,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
-import static dev.thural.quietspace.core.shared.enums.ReactionType.LIKE;
 
 @Component
 @RequiredArgsConstructor
@@ -61,7 +60,7 @@ public class CommentMapper {
     }
 
     private Integer getLikeCount(UUID commentId) {
-        return Math.toIntExact(reactionQueryPort.countReactions(commentId, LIKE));
+        return Math.toIntExact(reactionQueryPort.countReactions(commentId, "like"));
     }
 
     private ReactionResponse getUserReaction(UUID commentId) {

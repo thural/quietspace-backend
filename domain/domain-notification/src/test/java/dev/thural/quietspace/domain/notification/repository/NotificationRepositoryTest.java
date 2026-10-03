@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.notification.repository;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.domain.notification.Notification;
 import dev.thural.quietspace.domain.notification.NotificationRepository;
@@ -56,7 +55,7 @@ class NotificationRepositoryTest {
                 .actorId(actorId)
                 .contentId(contentId)
                 .isSeen(false)
-                .contentType(EntityType.POST)
+                .contentType("urn:quietspace:post")
                 .notificationType(NotificationType.POST_REACTION)
                 .createDate(OffsetDateTime.now())
                 .updateDate(OffsetDateTime.now())

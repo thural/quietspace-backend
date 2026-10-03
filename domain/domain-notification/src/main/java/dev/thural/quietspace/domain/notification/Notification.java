@@ -1,7 +1,6 @@
 package dev.thural.quietspace.domain.notification;
 
 import dev.thural.quietspace.core.data.entity.BaseEntity;
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -40,8 +39,10 @@ public class Notification extends BaseEntity {
     @NotNull
     private Boolean isSeen;
 
-    @Enumerated(EnumType.STRING)
-    private EntityType contentType;
+    /**
+     * Generic content address (e.g. {@code urn:quietspace:post}).
+     */
+    private String contentType;
 
     @Enumerated(EnumType.STRING)
     private NotificationType notificationType;

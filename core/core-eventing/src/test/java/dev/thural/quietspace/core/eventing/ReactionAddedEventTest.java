@@ -1,7 +1,5 @@
 package dev.thural.quietspace.core.eventing;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import org.junit.jupiter.api.Test;
 
 import java.util.UUID;
@@ -22,14 +20,14 @@ class ReactionAddedEventTest {
         var contentId = UUID.randomUUID();
         var actorId = UUID.randomUUID();
         var event = new ReactionAddedEvent(reactionId, contentId,
-                EntityType.POST, ReactionType.LIKE, actorId);
+                "urn:quietspace:post", "like", actorId);
 
         assertThat(event.getEventType()).isEqualTo("ReactionAdded");
         assertThat(event.getAggregateType()).isEqualTo("Reaction");
         assertThat(event.getAggregateId()).isEqualTo(reactionId);
         assertThat(event.getContentId()).isEqualTo(contentId);
-        assertThat(event.getContentType()).isEqualTo(EntityType.POST);
-        assertThat(event.getReactionType()).isEqualTo(ReactionType.LIKE);
+        assertThat(event.getContentType()).isEqualTo("urn:quietspace:post");
+        assertThat(event.getReactionType()).isEqualTo("like");
         assertThat(event.getActorId()).isEqualTo(actorId);
     }
 }

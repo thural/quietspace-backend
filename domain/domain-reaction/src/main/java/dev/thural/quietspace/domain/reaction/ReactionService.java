@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
 import dev.thural.quietspace.domain.reaction.dto.ReactionResponse;
 import org.springframework.data.domain.Page;
@@ -15,13 +13,13 @@ public interface ReactionService {
 
     Optional<ReactionResponse> getUserReactionByContentId(UUID contentId);
 
-    Page<ReactionResponse> getReactionsByContentIdAndReactionType(UUID contentId, ReactionType reactionType, Integer pageNumber, Integer pageSize);
+    Page<ReactionResponse> getReactionsByContentIdAndReactionType(UUID contentId, String reactionType, Integer pageNumber, Integer pageSize);
 
-    Integer countByContentIdAndReactionType(UUID contentId, ReactionType reactionType);
+    Integer countByContentIdAndReactionType(UUID contentId, String reactionType);
 
-    Page<ReactionResponse> getReactionsByContentIdAndContentType(UUID contentId, EntityType type, Integer pageNumber, Integer pageSize);
+    Page<ReactionResponse> getReactionsByContentIdAndContentType(UUID contentId, String type, Integer pageNumber, Integer pageSize);
 
-    Page<ReactionResponse> getReactionsByUserIdAndContentType(UUID userId, EntityType contentType, Integer pageNumber, Integer pageSize);
+    Page<ReactionResponse> getReactionsByUserIdAndContentType(UUID userId, String contentType, Integer pageNumber, Integer pageSize);
 
     void addReaction(ReactionRequest reaction);
 

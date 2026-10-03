@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.photo.api.dto;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 
 import java.util.UUID;
 
@@ -16,6 +15,6 @@ public record PhotoSummaryDTO(
         String type,
         UUID userId,
         UUID entityId,
-        EntityType entityType
+        String entityType
 ) {
 }

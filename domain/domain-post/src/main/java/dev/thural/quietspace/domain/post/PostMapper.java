@@ -19,8 +19,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static dev.thural.quietspace.core.shared.enums.ReactionType.DISLIKE;
-import static dev.thural.quietspace.core.shared.enums.ReactionType.LIKE;
 
 @Slf4j
 @Component
@@ -73,8 +71,8 @@ public class PostMapper {
         if (post == null) return null;
 
         Integer commentCount = Math.toIntExact(commentQueryPort.countCommentsByPostId(post.getId()));
-        Integer likeCount = reactionService.countByContentIdAndReactionType(post.getId(), LIKE);
-        Integer dislikeCount = reactionService.countByContentIdAndReactionType(post.getId(), DISLIKE);
+        Integer likeCount = reactionService.countByContentIdAndReactionType(post.getId(), "like");
+        Integer dislikeCount = reactionService.countByContentIdAndReactionType(post.getId(), "dislike");
         ReactionResponse userReaction = reactionService.getUserReactionByContentId(post.getId())
                 .orElse(null);
 

@@ -1,7 +1,6 @@
 package dev.thural.quietspace.domain.photo;
 
 import dev.thural.quietspace.core.data.entity.BaseEntity;
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Lob;
@@ -36,5 +35,5 @@ public class Photo extends BaseEntity {
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(name = "entity_id", columnDefinition = "varchar(36)")
     private UUID entityId;
-    private EntityType entityType;
+    private String entityType;
 }

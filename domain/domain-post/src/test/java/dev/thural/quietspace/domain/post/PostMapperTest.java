@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.post;
 
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.comment.api.CommentQueryPort;
 import dev.thural.quietspace.domain.photo.PhotoService;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
@@ -154,7 +153,7 @@ class PostMapperTest {
 
         userReaction = ReactionResponse.builder()
                 .id(UUID.randomUUID())
-                .reactionType(ReactionType.LIKE)
+                .reactionType("like")
                 .build();
     }
 
@@ -225,9 +224,9 @@ class PostMapperTest {
     @Test
     void postEntityToResponse_shouldConvertEntityToResponse() {
         // Given
-        when(reactionService.countByContentIdAndReactionType(post.getId(), ReactionType.LIKE))
+        when(reactionService.countByContentIdAndReactionType(post.getId(), "like"))
                 .thenReturn(5);
-        when(reactionService.countByContentIdAndReactionType(post.getId(), ReactionType.DISLIKE))
+        when(reactionService.countByContentIdAndReactionType(post.getId(), "dislike"))
                 .thenReturn(2);
         when(reactionService.getUserReactionByContentId(post.getId()))
                 .thenReturn(Optional.of(userReaction));
@@ -256,8 +255,8 @@ class PostMapperTest {
         assertThat(result.getIsRepost()).isNull();
         assertThat(result.getRepost()).isNull();
 
-        verify(reactionService).countByContentIdAndReactionType(post.getId(), ReactionType.LIKE);
-        verify(reactionService).countByContentIdAndReactionType(post.getId(), ReactionType.DISLIKE);
+        verify(reactionService).countByContentIdAndReactionType(post.getId(), "like");
+        verify(reactionService).countByContentIdAndReactionType(post.getId(), "dislike");
         verify(reactionService).getUserReactionByContentId(post.getId());
         verify(photoService).getPhotoById(photoId);
     }
@@ -266,9 +265,9 @@ class PostMapperTest {
     void postEntityToResponse_shouldHandleNullPhotoId() {
         // Given
         post.setPhotoId(null);
-        when(reactionService.countByContentIdAndReactionType(post.getId(), ReactionType.LIKE))
+        when(reactionService.countByContentIdAndReactionType(post.getId(), "like"))
                 .thenReturn(0);
-        when(reactionService.countByContentIdAndReactionType(post.getId(), ReactionType.DISLIKE))
+        when(reactionService.countByContentIdAndReactionType(post.getId(), "dislike"))
                 .thenReturn(0);
         when(reactionService.getUserReactionByContentId(post.getId()))
                 .thenReturn(Optional.empty());
@@ -301,9 +300,9 @@ class PostMapperTest {
 
         when(postRepository.findById(UUID.fromString(repost.getRepostId())))
                 .thenReturn(Optional.of(originalPost));
-        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), ReactionType.LIKE))
+        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), "like"))
                 .thenReturn(10);
-        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), ReactionType.DISLIKE))
+        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), "dislike"))
                 .thenReturn(3);
         when(reactionService.getUserReactionByContentId(originalPost.getId()))
                 .thenReturn(Optional.empty());
@@ -360,9 +359,9 @@ class PostMapperTest {
     @Test
     void postEntityToResponse_shouldHandlePoll() {
         // Given
-        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), ReactionType.LIKE))
+        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), "like"))
                 .thenReturn(0);
-        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), ReactionType.DISLIKE))
+        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), "dislike"))
                 .thenReturn(0);
         when(reactionService.getUserReactionByContentId(originalPost.getId()))
                 .thenReturn(Optional.empty());
@@ -432,9 +431,9 @@ class PostMapperTest {
     void postEntityToResponse_shouldHandleZeroVoteCount() {
         // Given
         pollOptions.forEach(option -> option.setVotes(Set.of()));
-        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), ReactionType.LIKE))
+        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), "like"))
                 .thenReturn(0);
-        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), ReactionType.DISLIKE))
+        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), "dislike"))
                 .thenReturn(0);
         when(reactionService.getUserReactionByContentId(originalPost.getId()))
                 .thenReturn(Optional.empty());
@@ -463,9 +462,9 @@ class PostMapperTest {
     void postEntityToResponse_shouldHandleUserNotVoted() {
         // Given
         pollOptions.forEach(option -> option.setVotes(Set.of(loggedUser.getId()))); // Only logged user voted
-        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), ReactionType.LIKE))
+        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), "like"))
                 .thenReturn(0);
-        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), ReactionType.DISLIKE))
+        when(reactionService.countByContentIdAndReactionType(originalPost.getId(), "dislike"))
                 .thenReturn(0);
         when(reactionService.getUserReactionByContentId(originalPost.getId()))
                 .thenReturn(Optional.empty());

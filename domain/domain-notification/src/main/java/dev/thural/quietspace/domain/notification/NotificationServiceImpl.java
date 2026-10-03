@@ -1,7 +1,6 @@
 package dev.thural.quietspace.domain.notification;
 
 import dev.thural.quietspace.core.messaging.event.message.NotificationEvent;
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.notification.dto.NotificationResponse;
 import dev.thural.quietspace.domain.notification.port.NotificationCommentPort;
 import dev.thural.quietspace.domain.notification.port.NotificationPostPort;
@@ -106,10 +105,10 @@ public class NotificationServiceImpl implements NotificationService {
         }
     }
 
-    public void processNotificationByReaction(EntityType type, UUID contentId) {
-        switch (type) {
-            case COMMENT -> processNotification(COMMENT_REACTION, contentId);
-            case POST -> processNotification(POST_REACTION, contentId);
+    public void processNotificationByReaction(String type, UUID contentId) {
+        switch (NotificationEventListener.normalizeContentType(type)) {
+            case "urn:quietspace:comment" -> processNotification(COMMENT_REACTION, contentId);
+            case "urn:quietspace:post" -> processNotification(POST_REACTION, contentId);
             default -> throw new IllegalArgumentException("Unknown entity type: " + type);
         }
     }

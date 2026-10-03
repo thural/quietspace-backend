@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction.api.dto;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 
 import java.util.UUID;
 
@@ -16,7 +14,7 @@ public record ReactionSummaryDTO(
         UUID userId,
         String username,
         UUID contentId,
-        EntityType contentType,
-        ReactionType reactionType
+        String contentType,
+        String reactionType
 ) {
 }

@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.notification.controller;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.notification.NotificationService;
 import dev.thural.quietspace.domain.notification.NotificationType;
 import dev.thural.quietspace.domain.notification.dto.NotificationResponse;
@@ -64,7 +63,7 @@ public class NotificationController {
     }
 
     @PostMapping("/process-reaction")
-    ResponseEntity<?> processNotificationByReaction(@RequestParam EntityType type, @RequestParam UUID contentId) {
+    ResponseEntity<?> processNotificationByReaction(@RequestParam String type, @RequestParam UUID contentId) {
         notificationService.processNotificationByReaction(type, contentId);
         return ResponseEntity.ok().build();
     }

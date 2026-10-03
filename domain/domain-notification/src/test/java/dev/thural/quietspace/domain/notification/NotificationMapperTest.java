@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.notification;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.core.shared.exception.UserNotFoundException;
 import dev.thural.quietspace.domain.notification.dto.NotificationResponse;
 import dev.thural.quietspace.domain.notification.port.NotificationUserPort;
@@ -9,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -49,7 +49,7 @@ class NotificationMapperTest {
                 .actorId(actorId)
                 .contentId(contentId)
                 .isSeen(false)
-                .contentType(EntityType.POST)
+                .contentType("urn:quietspace:post")
                 .notificationType(NotificationType.POST_REACTION)
                 .createDate(OffsetDateTime.now())
                 .updateDate(OffsetDateTime.now())
@@ -108,7 +108,7 @@ class NotificationMapperTest {
     @Test
     void toResponse_shouldHandleDifferentEntityTypes() {
         // Given
-        notification.setContentType(EntityType.COMMENT);
+        notification.setContentType("urn:quietspace:comment");
         when(userPort.findUsernameById(actorId)).thenReturn("actor");
 
         // When
@@ -167,8 +167,9 @@ class NotificationMapperTest {
     }
 
     @ParameterizedTest
-    @EnumSource(EntityType.class)
-    void toResponse_shouldHandleAllEntityTypes(EntityType type) {
+    @ValueSource(strings = {"urn:quietspace:post", "urn:quietspace:comment", "urn:quietspace:message",
+            "urn:quietspace:user", "urn:quietspace:article"})
+    void toResponse_shouldHandleAllEntityTypes(String type) {
         notification.setContentType(type);
         when(userPort.findUsernameById(actorId)).thenReturn("actor");
 
@@ -219,7 +220,7 @@ class NotificationMapperTest {
     void toResponse_shouldHandleFollowNotification() {
         // Given
         notification.setNotificationType(NotificationType.FOLLOW_REQUEST);
-        notification.setContentType(EntityType.USER);
+        notification.setContentType("urn:quietspace:user");
         when(userPort.findUsernameById(actorId)).thenReturn("actor");
 
         // When
@@ -236,7 +237,7 @@ class NotificationMapperTest {
     void toResponse_shouldHandleMessageNotification() {
         // Given
         notification.setNotificationType(NotificationType.MENTION);
-        notification.setContentType(EntityType.MESSAGE);
+        notification.setContentType("urn:quietspace:message");
         when(userPort.findUsernameById(actorId)).thenReturn("actor");
 
         // When

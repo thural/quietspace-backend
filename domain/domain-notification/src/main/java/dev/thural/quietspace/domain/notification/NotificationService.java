@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.notification;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.notification.dto.NotificationResponse;
 import org.springframework.data.domain.Page;
 
@@ -12,7 +11,7 @@ public interface NotificationService {
 
     void processNotification(NotificationType type, UUID contentId);
 
-    void processNotificationByReaction(EntityType type, UUID contentId);
+    void processNotificationByReaction(String type, UUID contentId);
 
     Page<NotificationResponse> getAllNotifications(Integer pageNumber, Integer pageSize);
 

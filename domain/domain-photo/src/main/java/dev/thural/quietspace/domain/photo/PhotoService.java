@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.photo;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,7 +11,7 @@ public interface PhotoService {
 
     PhotoResponse uploadPhoto(MultipartFile file);
 
-    Photo persistPhotoEntity(MultipartFile file, UUID entityId, EntityType entityType);
+    Photo persistPhotoEntity(MultipartFile file, UUID entityId, String entityType);
 
     PhotoResponse getPhotoByName(String name);
 

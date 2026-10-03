@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction.controller;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.notification.NotificationService;
 import dev.thural.quietspace.domain.reaction.ReactionService;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
@@ -23,7 +21,7 @@ public class ReactionController {
     @GetMapping("/user")
     Page<ReactionResponse> getReactionsByUser(
             @RequestParam UUID userId,
-            @RequestParam EntityType contentType,
+            @RequestParam String contentType,
             @RequestParam(name = "page-number", required = false) Integer pageNumber,
             @RequestParam(name = "page-size", required = false) Integer pageSize
     ) {
@@ -33,7 +31,7 @@ public class ReactionController {
     @GetMapping("/content")
     Page<ReactionResponse> getReactionsByContent(
             @RequestParam UUID contentId,
-            @RequestParam EntityType contentType,
+            @RequestParam String contentType,
             @RequestParam(name = "page-number", required = false) Integer pageNumber,
             @RequestParam(name = "page-size", required = false) Integer pageSize
     ) {
@@ -66,11 +64,11 @@ public class ReactionController {
             @RequestParam(name = "page-number", required = false) Integer pageNumber,
             @RequestParam(name = "page-size", required = false) Integer pageSize
     ) {
-        return reactionService.getReactionsByContentIdAndContentType(postId, EntityType.POST, pageNumber, pageSize);
+        return reactionService.getReactionsByContentIdAndContentType(postId, "urn:quietspace:post", pageNumber, pageSize);
     }
 
     @GetMapping("/count")
-    ResponseEntity<Integer> countByContentIdAndReactionType(@RequestParam UUID contentId, @RequestParam ReactionType type) {
+    ResponseEntity<Integer> countByContentIdAndReactionType(@RequestParam UUID contentId, @RequestParam String type) {
         return ResponseEntity.ok(reactionService.countByContentIdAndReactionType(contentId, type));
     }
 

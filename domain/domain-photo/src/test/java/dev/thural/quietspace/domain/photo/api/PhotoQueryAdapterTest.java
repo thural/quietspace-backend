@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.photo.api;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.photo.Photo;
 import dev.thural.quietspace.domain.photo.PhotoRepository;
 import dev.thural.quietspace.domain.photo.api.dto.PhotoSummaryDTO;
@@ -38,7 +37,7 @@ class PhotoQueryAdapterTest {
                 .data(new byte[]{1})
                 .userId(UUID.randomUUID())
                 .entityId(entityId)
-                .entityType(EntityType.POST)
+                .entityType("urn:quietspace:post")
                 .build();
     }
 
@@ -52,7 +51,7 @@ class PhotoQueryAdapterTest {
         assertThat(result).isPresent();
         assertThat(result.get().id()).isEqualTo(id);
         assertThat(result.get().name()).isEqualTo("pic.jpg");
-        assertThat(result.get().entityType()).isEqualTo(EntityType.POST);
+        assertThat(result.get().entityType()).isEqualTo("urn:quietspace:post");
     }
 
     @Test

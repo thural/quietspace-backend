@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
 import dev.thural.quietspace.domain.reaction.dto.ReactionResponse;
 import dev.thural.quietspace.domain.user.User;
@@ -14,7 +12,6 @@ import org.springframework.stereotype.Service;
 import java.util.Optional;
 import java.util.UUID;
 
-import static dev.thural.quietspace.core.shared.enums.ReactionType.LIKE;
 import static dev.thural.quietspace.core.shared.util.PagingProvider.DEFAULT_SORT_OPTION;
 import static dev.thural.quietspace.core.shared.util.PagingProvider.buildPageRequest;
 
@@ -65,26 +62,27 @@ public class ReactionServiceImpl implements ReactionService {
     }
 
     @Override
-    public Page<ReactionResponse> getReactionsByContentIdAndReactionType(UUID contentId, ReactionType reactionType, Integer pageNumber, Integer pageSize) {
+    public Page<ReactionResponse> getReactionsByContentIdAndReactionType(UUID contentId, String reactionType, Integer pageNumber, Integer pageSize) {
         PageRequest pageRequest = buildPageRequest(pageNumber, pageSize, DEFAULT_SORT_OPTION);
-        return reactionRepository.findAllByContentIdAndReactionType(contentId, LIKE, pageRequest)
+        // NOTE: preserves pre-existing behavior of always filtering likes here.
+        return reactionRepository.findAllByContentIdAndReactionType(contentId, "like", pageRequest)
                 .map(reactionMapper::reactionEntityToResponse);
     }
 
     @Override
-    public Integer countByContentIdAndReactionType(UUID contentId, ReactionType reactionType) {
+    public Integer countByContentIdAndReactionType(UUID contentId, String reactionType) {
         return reactionRepository.countByContentIdAndReactionType(contentId, reactionType);
     }
 
     @Override
-    public Page<ReactionResponse> getReactionsByContentIdAndContentType(UUID contentId, EntityType type, Integer pageNumber, Integer pageSize) {
+    public Page<ReactionResponse> getReactionsByContentIdAndContentType(UUID contentId, String type, Integer pageNumber, Integer pageSize) {
         PageRequest pageRequest = buildPageRequest(pageNumber, pageSize, DEFAULT_SORT_OPTION);
         return reactionRepository.findAllByContentIdAndContentType(contentId, type, pageRequest)
                 .map(reactionMapper::reactionEntityToResponse);
     }
 
     @Override
-    public Page<ReactionResponse> getReactionsByUserIdAndContentType(UUID userId, EntityType contentType, Integer pageNumber, Integer pageSize) {
+    public Page<ReactionResponse> getReactionsByUserIdAndContentType(UUID userId, String contentType, Integer pageNumber, Integer pageSize) {
         PageRequest pageRequest = buildPageRequest(pageNumber, pageSize, DEFAULT_SORT_OPTION);
         return reactionRepository.findAllByUserIdAndContentType(userId, contentType, pageRequest)
                 .map(reactionMapper::reactionEntityToResponse);

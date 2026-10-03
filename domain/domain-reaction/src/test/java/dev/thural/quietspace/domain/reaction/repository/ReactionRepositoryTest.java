@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction.repository;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.domain.post.Post;
 import dev.thural.quietspace.domain.post.PostRepository;
@@ -58,8 +56,8 @@ class ReactionRepositoryTest {
     private Reaction reaction = Reaction.builder()
             .userId(null)
             .contentId(null)
-            .contentType(EntityType.POST)
-            .reactionType(ReactionType.LIKE)
+            .contentType("urn:quietspace:post")
+            .reactionType("like")
             .username(user.getUsername())
             .createDate(OffsetDateTime.now())
             .updateDate(OffsetDateTime.now())
@@ -114,7 +112,7 @@ class ReactionRepositoryTest {
 
     @Test
     void findAllByContentTypeAndUserId() {
-        Page<Reaction> reactions = reactionRepository.findAllByContentTypeAndUserId(EntityType.POST, savedUser.getId(), null);
+        Page<Reaction> reactions = reactionRepository.findAllByContentTypeAndUserId("urn:quietspace:post", savedUser.getId(), null);
         assertThat(reactions.toList().size()).isEqualTo(1);
         assertThat(reactions.toList().get(0)).isEqualTo(savedReaction);
     }
@@ -128,20 +126,20 @@ class ReactionRepositoryTest {
 
     @Test
     void findAllByUserIdAndContentType() {
-        Page<Reaction> reactions = reactionRepository.findAllByUserIdAndContentType(savedUser.getId(), EntityType.POST, null);
+        Page<Reaction> reactions = reactionRepository.findAllByUserIdAndContentType(savedUser.getId(), "urn:quietspace:post", null);
         assertThat(reactions.toList().size()).isEqualTo(1);
         assertThat(reactions.toList().get(0)).isEqualTo(savedReaction);
     }
 
     @Test
     void countByContentIdAndLikeType() {
-        long count = reactionRepository.countByContentIdAndReactionType(post.getId(), ReactionType.LIKE);
+        long count = reactionRepository.countByContentIdAndReactionType(post.getId(), "like");
         assertThat(count).isEqualTo(1);
     }
 
     @Test
     void findAllByContentIdAndLikeType() {
-        Page<Reaction> reactions = reactionRepository.findAllByContentIdAndReactionType(post.getId(), ReactionType.LIKE, null);
+        Page<Reaction> reactions = reactionRepository.findAllByContentIdAndReactionType(post.getId(), "like", null);
         assertThat(reactions.toList().size()).isEqualTo(1);
         assertThat(reactions.toList().get(0)).isEqualTo(savedReaction);
     }

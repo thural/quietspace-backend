@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.photo.repository;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.photo.Photo;
 import dev.thural.quietspace.domain.photo.PhotoRepository;
 import org.junit.jupiter.api.AfterEach;
@@ -34,7 +33,7 @@ class PhotoRepositoryTest {
                 .data(new byte[]{1, 2, 3})
                 .userId(userId)
                 .entityId(entityId)
-                .entityType(EntityType.POST)
+                .entityType("urn:quietspace:post")
                 .build();
         savedPhoto = photoRepository.save(photo);
     }

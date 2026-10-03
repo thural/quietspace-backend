@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction.dto;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
@@ -22,9 +20,9 @@ public class ReactionRequest {
     private UUID contentId;
 
     @NotNull(message = "reaction content type can not be null")
-    private EntityType contentType;
+    private String contentType;
 
     @NotNull(message = "reaction type can not be null")
-    private ReactionType reactionType;
+    private String reactionType;
 
 }

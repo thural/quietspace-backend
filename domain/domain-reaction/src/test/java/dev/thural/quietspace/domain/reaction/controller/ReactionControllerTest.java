@@ -1,8 +1,6 @@
 package dev.thural.quietspace.domain.reaction.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.core.security.port.JwtTokenService;
 import dev.thural.quietspace.core.security.port.TokenBlacklistPort;
 import dev.thural.quietspace.domain.notification.NotificationService;
@@ -91,8 +89,8 @@ class ReactionControllerTest {
         ReactionRequest request = ReactionRequest.builder()
                 .userId(UUID.randomUUID())
                 .contentId(UUID.randomUUID())
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -109,8 +107,8 @@ class ReactionControllerTest {
         ReactionRequest request = ReactionRequest.builder()
                 .userId(UUID.randomUUID())
                 .contentId(UUID.randomUUID())
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions")

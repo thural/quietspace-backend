@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction.api;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.Reaction;
 import dev.thural.quietspace.domain.reaction.ReactionRepository;
 import dev.thural.quietspace.domain.reaction.api.dto.ReactionSummaryDTO;
@@ -31,8 +29,8 @@ class ReactionQueryAdapterTest {
                 .userId(UUID.randomUUID())
                 .username("actor")
                 .contentId(contentId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
     }
 
@@ -47,7 +45,7 @@ class ReactionQueryAdapterTest {
         assertThat(result).isPresent();
         assertThat(result.get().id()).isEqualTo(id);
         assertThat(result.get().contentId()).isEqualTo(contentId);
-        assertThat(result.get().reactionType()).isEqualTo(ReactionType.LIKE);
+        assertThat(result.get().reactionType()).isEqualTo("like");
     }
 
     @Test
@@ -78,18 +76,18 @@ class ReactionQueryAdapterTest {
     @Test
     void countReactions_shouldDelegateToRepository() {
         UUID contentId = UUID.randomUUID();
-        when(reactionRepository.countByContentIdAndReactionType(contentId, ReactionType.LIKE))
+        when(reactionRepository.countByContentIdAndReactionType(contentId, "like"))
                 .thenReturn(3);
 
-        assertThat(adapter.countReactions(contentId, ReactionType.LIKE)).isEqualTo(3);
+        assertThat(adapter.countReactions(contentId, "like")).isEqualTo(3);
     }
 
     @Test
     void countReactions_givenNullCount_shouldReturnZero() {
         UUID contentId = UUID.randomUUID();
-        when(reactionRepository.countByContentIdAndReactionType(contentId, ReactionType.DISLIKE))
+        when(reactionRepository.countByContentIdAndReactionType(contentId, "dislike"))
                 .thenReturn(null);
 
-        assertThat(adapter.countReactions(contentId, ReactionType.DISLIKE)).isZero();
+        assertThat(adapter.countReactions(contentId, "dislike")).isZero();
     }
 }

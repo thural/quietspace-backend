@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.notification;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.core.eventing.*;
 import dev.thural.quietspace.infra.mail.EmailEvent;
 import dev.thural.quietspace.infra.mail.EmailEventPublisher;
@@ -127,9 +126,9 @@ public class NotificationEventListener {
             return;
         }
         log.info("Processing ReactionAddedEvent for reaction {}", event.getAggregateId());
-        NotificationType type = switch (event.getContentType()) {
-            case COMMENT -> COMMENT_REACTION;
-            case POST -> POST_REACTION;
+        NotificationType type = switch (normalizeContentType(event.getContentType())) {
+            case "urn:quietspace:comment" -> COMMENT_REACTION;
+            case "urn:quietspace:post" -> POST_REACTION;
             default -> throw new IllegalArgumentException("Unknown content type: " + event.getContentType());
         };
         var notification = notificationRepository.save(
@@ -200,13 +199,27 @@ public class NotificationEventListener {
         }
     }
 
-    private NotificationType toNotificationType(EntityType entityType) {
-        return switch (entityType) {
-            case POST -> NotificationType.POST_REACTION;
-            case COMMENT -> NotificationType.COMMENT_REACTION;
-            case MESSAGE -> NotificationType.COMMENT;
-            case USER -> NotificationType.FOLLOW_REQUEST;
+    private NotificationType toNotificationType(String entityType) {
+        return switch (normalizeContentType(entityType)) {
+            case "urn:quietspace:post" -> NotificationType.POST_REACTION;
+            case "urn:quietspace:comment" -> NotificationType.COMMENT_REACTION;
+            case "urn:quietspace:message" -> NotificationType.COMMENT;
+            case "urn:quietspace:user" -> NotificationType.FOLLOW_REQUEST;
             default -> throw new IllegalArgumentException("Unknown entity type: " + entityType);
+        };
+    }
+
+    /**
+     * Maps legacy bare enum payloads (e.g. {@code POST} from in-flight outbox
+     * rows written before the URN migration) to canonical content URNs.
+     */
+    static String normalizeContentType(String contentType) {
+        return switch (contentType) {
+            case "POST" -> "urn:quietspace:post";
+            case "COMMENT" -> "urn:quietspace:comment";
+            case "MESSAGE" -> "urn:quietspace:message";
+            case "USER" -> "urn:quietspace:user";
+            default -> contentType;
         };
     }
 

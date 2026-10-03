@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.post;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.comment.api.CommentCommandPort;
 import dev.thural.quietspace.domain.photo.Photo;
 import dev.thural.quietspace.domain.photo.PhotoService;
@@ -199,7 +198,7 @@ public class PostServiceImpl implements PostService {
     }
 
     private void savePostPhoto(PostRequest post, Post savedPost) {
-        Photo savedPhoto = photoService.persistPhotoEntity(post.getPhotoData(), savedPost.getId(), EntityType.POST);
+        Photo savedPhoto = photoService.persistPhotoEntity(post.getPhotoData(), savedPost.getId(), "urn:quietspace:post");
         savedPost.setPhotoId(savedPhoto.getId());
     }
 }

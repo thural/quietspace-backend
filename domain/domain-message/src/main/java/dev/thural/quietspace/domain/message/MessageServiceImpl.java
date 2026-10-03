@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.message;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.chat.Chat;
 import dev.thural.quietspace.domain.chat.ChatRepository;
 import dev.thural.quietspace.domain.message.dto.MessageRequest;
@@ -113,7 +112,7 @@ public class MessageServiceImpl implements MessageService {
     }
 
     private void saveMessagePhoto(MessageRequest request, Message message) {
-        Photo savedPhoto = photoService.persistPhotoEntity(request.getPhotoData(), message.getId(), EntityType.MESSAGE);
+        Photo savedPhoto = photoService.persistPhotoEntity(request.getPhotoData(), message.getId(), "urn:quietspace:message");
         message.setPhotoId(savedPhoto.getId());
     }
 

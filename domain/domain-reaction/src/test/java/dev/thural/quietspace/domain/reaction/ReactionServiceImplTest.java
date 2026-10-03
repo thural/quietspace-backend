@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.core.shared.util.PageUtils;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
 import dev.thural.quietspace.domain.reaction.dto.ReactionResponse;
@@ -61,8 +59,8 @@ class ReactionServiceImplTest {
 
         this.reaction = Reaction.builder()
                 .id(UUID.randomUUID())
-                .reactionType(ReactionType.LIKE)
-                .contentType(EntityType.POST)
+                .reactionType("like")
+                .contentType("urn:quietspace:post")
                 .contentId(contentId)
                 .userId(userId)
                 .username(user.getUsername())
@@ -115,28 +113,28 @@ class ReactionServiceImplTest {
 
     @Test
     void getLikesByContentId() {
-        when(reactionRepository.findAllByContentIdAndReactionType(eq(contentId), eq(ReactionType.LIKE), any(PageRequest.class))).thenReturn(reactionPage);
+        when(reactionRepository.findAllByContentIdAndReactionType(eq(contentId), eq("like"), any(PageRequest.class))).thenReturn(reactionPage);
         when(reactionMapper.reactionEntityToResponse(any(Reaction.class))).thenReturn(ReactionResponse.builder().build());
 
-        Page<ReactionResponse> responsePage = reactionService.getReactionsByContentIdAndReactionType(contentId, ReactionType.LIKE, 1, 25);
+        Page<ReactionResponse> responsePage = reactionService.getReactionsByContentIdAndReactionType(contentId, "like", 1, 25);
         assertThat(responsePage).size().isEqualTo(1);
     }
 
     @Test
     void getLikeCountByContentId() {
-        when(reactionRepository.countByContentIdAndReactionType(contentId, ReactionType.LIKE)).thenReturn(3);
+        when(reactionRepository.countByContentIdAndReactionType(contentId, "like")).thenReturn(3);
 
-        Integer likeCount = reactionService.countByContentIdAndReactionType(contentId, ReactionType.LIKE);
+        Integer likeCount = reactionService.countByContentIdAndReactionType(contentId, "like");
 
         assertThat(likeCount).isEqualTo(3);
     }
 
     @Test
     void getReactionsByContentId() {
-        when(reactionRepository.findAllByContentIdAndContentType(eq(contentId), eq(EntityType.POST), any(PageRequest.class))).thenReturn(reactionPage);
+        when(reactionRepository.findAllByContentIdAndContentType(eq(contentId), eq("urn:quietspace:post"), any(PageRequest.class))).thenReturn(reactionPage);
         when(reactionMapper.reactionEntityToResponse(any(Reaction.class))).thenReturn(ReactionResponse.builder().build());
 
-        Page<ReactionResponse> responsePage = reactionService.getReactionsByContentIdAndContentType(contentId, EntityType.POST, 1, 25);
+        Page<ReactionResponse> responsePage = reactionService.getReactionsByContentIdAndContentType(contentId, "urn:quietspace:post", 1, 25);
         assertThat(responsePage).isNotEmpty();
     }
 
@@ -153,13 +151,13 @@ class ReactionServiceImplTest {
 
     @Test
     void addReaction_givenExisting_shouldUpdateType() {
-        Reaction existing = Reaction.builder().id(UUID.randomUUID()).reactionType(ReactionType.DISLIKE).build();
+        Reaction existing = Reaction.builder().id(UUID.randomUUID()).reactionType("dislike").build();
         when(userService.getSignedUser()).thenReturn(user);
         when(reactionRepository.findByContentIdAndUserId(contentId, userId)).thenReturn(Optional.of(existing));
 
         reactionService.addReaction(reactionRequest);
 
-        assertThat(existing.getReactionType()).isEqualTo(ReactionType.LIKE);
+        assertThat(existing.getReactionType()).isEqualTo("like");
         verify(reactionRepository).save(existing);
     }
 
@@ -174,10 +172,10 @@ class ReactionServiceImplTest {
 
     @Test
     void getReactionsByUserId() {
-        when(reactionRepository.findAllByUserIdAndContentType(eq(userId), eq(EntityType.POST), any(PageRequest.class))).thenReturn(reactionPage);
+        when(reactionRepository.findAllByUserIdAndContentType(eq(userId), eq("urn:quietspace:post"), any(PageRequest.class))).thenReturn(reactionPage);
         when(reactionMapper.reactionEntityToResponse(any(Reaction.class))).thenReturn(ReactionResponse.builder().build());
 
-        Page<ReactionResponse> responsePage = reactionService.getReactionsByUserIdAndContentType(userId, EntityType.POST, 1, 25);
+        Page<ReactionResponse> responsePage = reactionService.getReactionsByUserIdAndContentType(userId, "urn:quietspace:post", 1, 25);
         assertThat(responsePage).isNotEmpty();
     }
 }

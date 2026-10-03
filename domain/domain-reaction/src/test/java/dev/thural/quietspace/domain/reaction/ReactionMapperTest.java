@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.reaction;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
 import dev.thural.quietspace.domain.reaction.dto.ReactionResponse;
 import dev.thural.quietspace.domain.user.User;
@@ -52,8 +50,8 @@ class ReactionMapperTest {
         reactionRequest = ReactionRequest.builder()
                 .userId(userId)
                 .contentId(contentId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         reaction = Reaction.builder()
@@ -61,8 +59,8 @@ class ReactionMapperTest {
                 .userId(userId)
                 .username("testuser")
                 .contentId(contentId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .createDate(OffsetDateTime.now())
                 .updateDate(OffsetDateTime.now())
                 .build();
@@ -108,10 +106,10 @@ class ReactionMapperTest {
 
     @Test
     void reactionRequestToEntity_shouldHandleDifferentReactionTypes() {
-        // Test all reaction types
-        ReactionType[] reactionTypes = ReactionType.values();
+        // Test all reaction kinds, including a future custom kind
+        String[] reactionTypes = {"like", "dislike", "celebrate"};
         
-        for (ReactionType type : reactionTypes) {
+        for (String type : reactionTypes) {
             // Given
             reactionRequest.setReactionType(type);
             when(userQueryPort.getUserSummary(userId)).thenReturn(Optional.of(new UserSummaryDTO(userId, "testuser", "Test User", null, null)));
@@ -130,10 +128,11 @@ class ReactionMapperTest {
 
     @Test
     void reactionRequestToEntity_shouldHandleDifferentEntityTypes() {
-        // Test all entity types
-        EntityType[] entityTypes = EntityType.values();
+        // Test content addresses, including a future content kind needing no engine change
+        String[] entityTypes = {"urn:quietspace:post", "urn:quietspace:comment", "urn:quietspace:message",
+                "urn:quietspace:user", "urn:quietspace:article"};
         
-        for (EntityType type : entityTypes) {
+        for (String type : entityTypes) {
             // Given
             reactionRequest.setContentType(type);
             when(userQueryPort.getUserSummary(userId)).thenReturn(Optional.of(new UserSummaryDTO(userId, "testuser", "Test User", null, null)));
@@ -184,27 +183,27 @@ class ReactionMapperTest {
     @Test
     void reactionEntityToResponse_shouldHandleLikeReaction() {
         // Given
-        reaction.setReactionType(ReactionType.LIKE);
+        reaction.setReactionType("like");
 
         // When
         ReactionResponse result = reactionMapper.reactionEntityToResponse(reaction);
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getReactionType()).isEqualTo(ReactionType.LIKE);
+        assertThat(result.getReactionType()).isEqualTo("like");
     }
 
     @Test
     void reactionEntityToResponse_shouldHandleDislikeReaction() {
         // Given
-        reaction.setReactionType(ReactionType.DISLIKE);
+        reaction.setReactionType("dislike");
 
         // When
         ReactionResponse result = reactionMapper.reactionEntityToResponse(reaction);
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getReactionType()).isEqualTo(ReactionType.DISLIKE);
+        assertThat(result.getReactionType()).isEqualTo("dislike");
     }
 
     @Test
@@ -273,7 +272,7 @@ class ReactionMapperTest {
     @Test
     void reactionRequestToEntity_shouldHandlePostReaction() {
         // Given
-        reactionRequest.setContentType(EntityType.POST);
+        reactionRequest.setContentType("urn:quietspace:post");
         when(userQueryPort.getUserSummary(userId)).thenReturn(Optional.of(new UserSummaryDTO(userId, "testuser", "Test User", null, null)));
 
         // When
@@ -281,7 +280,7 @@ class ReactionMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getContentType()).isEqualTo(EntityType.POST);
+        assertThat(result.getContentType()).isEqualTo("urn:quietspace:post");
 
         verify(userQueryPort).getUserSummary(userId);
     }
@@ -289,7 +288,7 @@ class ReactionMapperTest {
     @Test
     void reactionRequestToEntity_shouldHandleCommentReaction() {
         // Given
-        reactionRequest.setContentType(EntityType.COMMENT);
+        reactionRequest.setContentType("urn:quietspace:comment");
         when(userQueryPort.getUserSummary(userId)).thenReturn(Optional.of(new UserSummaryDTO(userId, "testuser", "Test User", null, null)));
 
         // When
@@ -297,7 +296,7 @@ class ReactionMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getContentType()).isEqualTo(EntityType.COMMENT);
+        assertThat(result.getContentType()).isEqualTo("urn:quietspace:comment");
 
         verify(userQueryPort).getUserSummary(userId);
     }
@@ -305,7 +304,7 @@ class ReactionMapperTest {
     @Test
     void reactionRequestToEntity_shouldHandleMessageReaction() {
         // Given
-        reactionRequest.setContentType(EntityType.MESSAGE);
+        reactionRequest.setContentType("urn:quietspace:message");
         when(userQueryPort.getUserSummary(userId)).thenReturn(Optional.of(new UserSummaryDTO(userId, "testuser", "Test User", null, null)));
 
         // When
@@ -313,17 +312,17 @@ class ReactionMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getContentType()).isEqualTo(EntityType.MESSAGE);
+        assertThat(result.getContentType()).isEqualTo("urn:quietspace:message");
 
         verify(userQueryPort).getUserSummary(userId);
     }
 
     @Test
     void reactionEntityToResponse_shouldHandleAllReactionTypes() {
-        // Test all reaction types in response
-        ReactionType[] reactionTypes = ReactionType.values();
+        // Test all reaction kinds in response
+        String[] reactionTypes = {"like", "dislike", "celebrate"};
         
-        for (ReactionType type : reactionTypes) {
+        for (String type : reactionTypes) {
             // Given
             reaction.setReactionType(type);
 

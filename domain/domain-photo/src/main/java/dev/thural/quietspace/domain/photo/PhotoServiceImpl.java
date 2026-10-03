@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.photo;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.core.shared.exception.ImageUploadException;
 import dev.thural.quietspace.core.shared.exception.UnsupportedImageTypeException;
 import dev.thural.quietspace.domain.photo.api.PhotoUserPort;
@@ -55,7 +54,7 @@ public class PhotoServiceImpl implements PhotoService {
     @Transactional
     public String uploadProfilePhoto(MultipartFile file) {
         UUID userId = userProfile.currentUserId();
-        Photo savedPhoto = persistPhotoEntity(file, userId, EntityType.USER);
+        Photo savedPhoto = persistPhotoEntity(file, userId, "urn:quietspace:user");
         userProfile.setProfilePhoto(userId, savedPhoto.getId());
         return savedPhoto.getName();
     }
@@ -74,7 +73,7 @@ public class PhotoServiceImpl implements PhotoService {
 
     @Override
     @Transactional
-    public Photo persistPhotoEntity(MultipartFile file, UUID entityId, EntityType entityType) {
+    public Photo persistPhotoEntity(MultipartFile file, UUID entityId, String entityType) {
 
         String contentType = file.getContentType();
         validatePhotoDataElseThrow(file, contentType);

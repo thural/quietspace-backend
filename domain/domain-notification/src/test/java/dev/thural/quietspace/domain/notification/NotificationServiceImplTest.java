@@ -1,6 +1,5 @@
 package dev.thural.quietspace.domain.notification;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.notification.dto.NotificationResponse;
 import dev.thural.quietspace.domain.notification.port.NotificationCommentPort;
 import dev.thural.quietspace.domain.notification.port.NotificationPostPort;
@@ -293,7 +292,7 @@ class NotificationServiceImplTest {
         when(notificationRepository.save(any(Notification.class))).thenReturn(notification);
         when(notificationMapper.toResponse(any(Notification.class))).thenReturn(notificationResponse);
 
-        notificationService.processNotificationByReaction(EntityType.COMMENT, commentId);
+        notificationService.processNotificationByReaction("urn:quietspace:comment", commentId);
 
         ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
         verify(notificationRepository).save(captor.capture());
@@ -308,7 +307,7 @@ class NotificationServiceImplTest {
         when(notificationRepository.save(any(Notification.class))).thenReturn(notification);
         when(notificationMapper.toResponse(any(Notification.class))).thenReturn(notificationResponse);
 
-        notificationService.processNotificationByReaction(EntityType.POST, postId);
+        notificationService.processNotificationByReaction("urn:quietspace:post", postId);
 
         ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
         verify(notificationRepository).save(captor.capture());

@@ -2,8 +2,6 @@ package dev.thural.quietspace.reaction;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.config.TestcontainersConfig;
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.shared.util.IntegrationTestHelper;
 import dev.thural.quietspace.domain.photo.PhotoService;
 import dev.thural.quietspace.domain.reaction.ReactionRepository;
@@ -100,8 +98,8 @@ class ReactionFlowIT {
         ReactionRequest reaction = ReactionRequest.builder()
                 .userId(userId)
                 .contentId(postId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions")
@@ -116,8 +114,8 @@ class ReactionFlowIT {
         ReactionRequest reaction = ReactionRequest.builder()
                 .userId(userId)
                 .contentId(postId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -129,7 +127,7 @@ class ReactionFlowIT {
         entityManager.flush();
 
         UUID reactionId = reactionRepository.findAllByContentIdAndContentType(
-                postId, EntityType.POST,
+                postId, "urn:quietspace:post",
                 org.springframework.data.domain.PageRequest.of(0, 10)
         ).getContent().get(0).getId();
 
@@ -143,8 +141,8 @@ class ReactionFlowIT {
         ReactionRequest reaction = ReactionRequest.builder()
                 .userId(userId)
                 .contentId(postId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -159,8 +157,8 @@ class ReactionFlowIT {
         ReactionRequest reaction = ReactionRequest.builder()
                 .userId(userId)
                 .contentId(postId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -184,8 +182,8 @@ class ReactionFlowIT {
         ReactionRequest reaction = ReactionRequest.builder()
                 .userId(userId)
                 .contentId(postId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -209,8 +207,8 @@ class ReactionFlowIT {
         ReactionRequest reaction = ReactionRequest.builder()
                 .userId(userId)
                 .contentId(postId)
-                .contentType(EntityType.POST)
-                .reactionType(ReactionType.LIKE)
+                .contentType("urn:quietspace:post")
+                .reactionType("like")
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")

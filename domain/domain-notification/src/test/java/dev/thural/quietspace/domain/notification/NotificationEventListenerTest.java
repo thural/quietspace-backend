@@ -1,7 +1,5 @@
 package dev.thural.quietspace.domain.notification;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.core.eventing.*;
 import dev.thural.quietspace.infra.mail.EmailEvent;
 import dev.thural.quietspace.infra.mail.EmailEventPublisher;
@@ -107,7 +105,7 @@ class NotificationEventListenerTest {
         UUID contentId = UUID.randomUUID();
         UUID ownerId = UUID.randomUUID();
         var event = new ReactionAddedEvent(UUID.randomUUID(), contentId,
-                EntityType.POST, ReactionType.LIKE, UUID.randomUUID());
+                "urn:quietspace:post", "like", UUID.randomUUID());
         stubCommon(saved("POST_REACTION"));
         when(postPort.findPostOwnerId(contentId)).thenReturn(ownerId);
 
@@ -122,7 +120,7 @@ class NotificationEventListenerTest {
         UUID contentId = UUID.randomUUID();
         UUID ownerId = UUID.randomUUID();
         var event = new ReactionAddedEvent(UUID.randomUUID(), contentId,
-                EntityType.COMMENT, ReactionType.LIKE, UUID.randomUUID());
+                "urn:quietspace:comment", "like", UUID.randomUUID());
         stubCommon(saved("COMMENT_REACTION"));
         when(commentPort.findCommentOwnerId(contentId)).thenReturn(ownerId);
 

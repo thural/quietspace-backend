@@ -1,12 +1,8 @@
 package dev.thural.quietspace.domain.reaction;
 
 import dev.thural.quietspace.core.data.entity.BaseEntity;
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -37,14 +33,19 @@ public class Reaction extends BaseEntity {
     @Column(name = "content_id", nullable = false, columnDefinition = "varchar(36)")
     private UUID contentId;
 
-    @Enumerated(EnumType.STRING)
-    private EntityType contentType;
+    /**
+     * Generic content address (e.g. {@code urn:quietspace:post}) — the engine
+     * stays agnostic of concrete content kinds; new features need no changes here.
+     */
+    private String contentType;
 
-    @Enumerated(EnumType.STRING)
-    private ReactionType reactionType;
+    /**
+     * Generic reaction kind (e.g. {@code like}, {@code dislike}).
+     */
+    private String reactionType;
 
     // Factory method with validation
-    public static Reaction create(UUID userId, String username, UUID contentId, EntityType contentType, ReactionType reactionType) {
+    public static Reaction create(UUID userId, String username, UUID contentId, String contentType, String reactionType) {
         if (userId == null) {
             throw new IllegalArgumentException("User ID is required");
         }
@@ -54,10 +55,10 @@ public class Reaction extends BaseEntity {
         if (contentId == null) {
             throw new IllegalArgumentException("Content ID is required");
         }
-        if (contentType == null) {
+        if (contentType == null || contentType.trim().isEmpty()) {
             throw new IllegalArgumentException("Content type is required");
         }
-        if (reactionType == null) {
+        if (reactionType == null || reactionType.trim().isEmpty()) {
             throw new IllegalArgumentException("Reaction type is required");
         }
         

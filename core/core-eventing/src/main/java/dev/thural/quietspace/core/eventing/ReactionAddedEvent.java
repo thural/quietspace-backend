@@ -1,7 +1,5 @@
 package dev.thural.quietspace.core.eventing;
 
-import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.enums.ReactionType;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -12,15 +10,15 @@ import java.util.UUID;
 public class ReactionAddedEvent extends DomainEvent {
 
     private UUID contentId;
-    private EntityType contentType;
-    private ReactionType reactionType;
+    private String contentType;
+    private String reactionType;
     private UUID actorId;
 
     public ReactionAddedEvent() {
         setEventType("ReactionAdded");
     }
 
-    public ReactionAddedEvent(UUID reactionId, UUID contentId, EntityType contentType, ReactionType reactionType, UUID actorId) {
+    public ReactionAddedEvent(UUID reactionId, UUID contentId, String contentType, String reactionType, UUID actorId) {
         this();
         setAggregateType("Reaction");
         setAggregateId(reactionId);

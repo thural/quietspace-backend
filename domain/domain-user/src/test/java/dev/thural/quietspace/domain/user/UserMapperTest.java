@@ -1,7 +1,6 @@
 package dev.thural.quietspace.domain.user;
 
 import dev.thural.quietspace.core.shared.enums.Role;
-import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.photo.api.PhotoQueryPort;
 import dev.thural.quietspace.domain.photo.api.dto.PhotoSummaryDTO;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
@@ -70,7 +69,7 @@ class UserMapperTest {
                 .build();
 
         photoSummary = new PhotoSummaryDTO(
-                photoId, "profile.jpg", "image/jpeg", user.getId(), photoId, EntityType.USER);
+                photoId, "profile.jpg", "image/jpeg", user.getId(), photoId, "urn:quietspace:user");
     }
 
     @Test
