@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.user.archunit;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
@@ -32,8 +33,9 @@ class DomainUserArchitectureRulesTest {
         ArchRule rule = noClasses()
                 .that().resideInAPackage("dev.thural.quietspace.domain.user..")
                 .should().dependOnClassesThat(JavaClass.Predicates.resideInAPackage("dev.thural.quietspace.core.security..")
-                        .and(JavaClass.Predicates.resideOutsideOfPackage("dev.thural.quietspace.core.security.port..")))
-                .because("DomainUser may only depend on core.security.port (SPIs), not other core-security internals");
+                        .and(JavaClass.Predicates.resideOutsideOfPackage("dev.thural.quietspace.core.security.port.."))
+                        .and(DescribedPredicate.not(JavaClass.Predicates.simpleName("SecurityAuditService"))))
+                .because("DomainUser may only depend on core.security.port (SPIs) and SecurityAuditService, not other core-security internals");
         rule.check(CLASSES);
     }
 

@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":core:core-data"))
     implementation(project(":core:core-eventing"))
     implementation(project(":core:core-messaging"))
+    implementation(project(":infra:infra-mail"))
     // NOTE: no domain dependencies — notification is a sink. Cross-domain data
     // arrives via consumer-owned ports (adapters live in provider modules).
     // Test-only: NotificationRepositoryTest persists a User fixture.

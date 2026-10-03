@@ -1,7 +1,7 @@
-package dev.thural.quietspace.core.shared.service.impl;
+package dev.thural.quietspace.infra.mail;
 
-import dev.thural.quietspace.core.shared.event.EmailEvent;
-import dev.thural.quietspace.core.shared.service.EmailService;
+import dev.thural.quietspace.infra.mail.EmailEvent;
+import dev.thural.quietspace.infra.mail.EmailService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;

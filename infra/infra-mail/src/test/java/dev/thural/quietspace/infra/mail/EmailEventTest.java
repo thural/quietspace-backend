@@ -1,4 +1,4 @@
-package dev.thural.quietspace.core.shared.event;
+package dev.thural.quietspace.infra.mail;
 
 import org.junit.jupiter.api.Test;
 

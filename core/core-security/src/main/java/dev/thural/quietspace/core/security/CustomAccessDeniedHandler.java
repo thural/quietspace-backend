@@ -1,6 +1,6 @@
 package dev.thural.quietspace.core.security;
 
-import dev.thural.quietspace.core.shared.service.SecurityAuditService;
+import dev.thural.quietspace.core.security.SecurityAuditService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.jspecify.annotations.Nullable;

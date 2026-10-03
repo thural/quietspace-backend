@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":core:core-shared"))
     implementation(project(":core:core-data"))
     implementation(project(":core:core-eventing"))
+    implementation(project(":infra:infra-mail"))
     implementation(project(":core:core-web"))
     implementation(project(":core:core-security"))
     implementation(project(":core:core-messaging"))

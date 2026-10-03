@@ -1,4 +1,4 @@
-package dev.thural.quietspace.core.shared.service;
+package dev.thural.quietspace.infra.mail;
 
 import java.util.Map;
 

@@ -12,8 +12,6 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.springframework.boot:spring-boot-starter-mail")
-    implementation("org.springframework.boot:spring-boot-starter-amqp")
     implementation("org.springframework.boot:spring-boot-starter-websocket")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("com.fasterxml.jackson.core:jackson-databind")
@@ -21,9 +19,7 @@ dependencies {
     implementation("com.fasterxml.jackson.core:jackson-core")
     implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
     implementation("org.projectlombok:lombok:1.18.46")
-    implementation("net.coobird:thumbnailator:0.4.20")
     implementation("org.mapstruct:mapstruct:1.6.3")
-    implementation("org.thymeleaf:thymeleaf-spring6")
 
     annotationProcessor("org.projectlombok:lombok:1.18.46")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")

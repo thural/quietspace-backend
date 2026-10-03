@@ -1,4 +1,4 @@
-package dev.thural.quietspace.core.shared.util;
+package dev.thural.quietspace.domain.photo.util;
 
 import lombok.extern.slf4j.Slf4j;
 import net.coobird.thumbnailator.Thumbnails;

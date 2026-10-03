@@ -10,7 +10,7 @@ import dev.thural.quietspace.core.security.port.JwtTokenService;
 import dev.thural.quietspace.domain.user.token.Token;
 import dev.thural.quietspace.domain.user.token.TokenRepository;
 import dev.thural.quietspace.domain.user.token.TokenService;
-import dev.thural.quietspace.core.shared.service.SecurityAuditService;
+import dev.thural.quietspace.core.security.SecurityAuditService;
 import dev.thural.quietspace.domain.user.ProfileSettings;
 import dev.thural.quietspace.domain.user.User;
 import dev.thural.quietspace.domain.user.UserRepository;

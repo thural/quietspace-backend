@@ -1,4 +1,4 @@
-package dev.thural.quietspace.core.shared.service;
+package dev.thural.quietspace.core.security;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

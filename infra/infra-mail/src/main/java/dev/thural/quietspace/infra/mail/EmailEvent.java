@@ -1,4 +1,4 @@
-package dev.thural.quietspace.core.shared.event;
+package dev.thural.quietspace.infra.mail;
 
 import java.io.Serializable;
 import java.util.Map;

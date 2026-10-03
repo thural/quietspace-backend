@@ -1,6 +1,6 @@
-package dev.thural.quietspace.core.shared.service.impl;
+package dev.thural.quietspace.infra.mail;
 
-import dev.thural.quietspace.core.shared.event.EmailEvent;
+import dev.thural.quietspace.infra.mail.EmailEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

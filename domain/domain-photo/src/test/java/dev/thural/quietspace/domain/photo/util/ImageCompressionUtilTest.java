@@ -1,4 +1,4 @@
-package dev.thural.quietspace.core.shared.util;
+package dev.thural.quietspace.domain.photo.util;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

@@ -1,6 +1,6 @@
-package dev.thural.quietspace.core.shared.service;
+package dev.thural.quietspace.infra.mail;
 
-import dev.thural.quietspace.core.shared.service.impl.SmtpEmailService;
+import dev.thural.quietspace.infra.mail.SmtpEmailService;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.Test;

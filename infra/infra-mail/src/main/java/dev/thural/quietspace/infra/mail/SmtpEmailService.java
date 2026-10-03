@@ -1,6 +1,6 @@
-package dev.thural.quietspace.core.shared.service.impl;
+package dev.thural.quietspace.infra.mail;
 
-import dev.thural.quietspace.core.shared.service.EmailService;
+import dev.thural.quietspace.infra.mail.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
