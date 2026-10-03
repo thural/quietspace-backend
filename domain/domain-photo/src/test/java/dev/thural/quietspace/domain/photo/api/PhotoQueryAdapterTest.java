@@ -4,6 +4,7 @@ import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.domain.photo.Photo;
 import dev.thural.quietspace.domain.photo.PhotoRepository;
 import dev.thural.quietspace.domain.photo.api.dto.PhotoSummaryDTO;
+import dev.thural.quietspace.domain.photo.util.ImageCompressionUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,6 +14,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.*;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -20,6 +23,9 @@ class PhotoQueryAdapterTest {
 
     @Mock
     private PhotoRepository photoRepository;
+
+    @Mock
+    private ImageCompressionUtil imageCompressionUtil;
 
     @InjectMocks
     private PhotoQueryAdapter adapter;
@@ -85,5 +91,27 @@ class PhotoQueryAdapterTest {
     @Test
     void getPhotosSummary_givenEmptySet_shouldReturnEmptyMapWithoutQuery() {
         assertThat(adapter.getPhotosSummary(Set.of())).isEmpty();
+    }
+
+    @Test
+    void getPhotoData_givenExistingPhoto_shouldReturnDecompressedBytes() {
+        UUID id = UUID.randomUUID();
+        byte[] decompressed = new byte[]{1, 2, 3};
+        when(photoRepository.findById(id)).thenReturn(Optional.of(photo(id, UUID.randomUUID())));
+        when(imageCompressionUtil.decompressImage(any(byte[].class))).thenReturn(decompressed);
+
+        Optional<byte[]> result = adapter.getPhotoData(id);
+
+        assertThat(result).isPresent();
+        assertThat(result.get()).isEqualTo(decompressed);
+        verify(imageCompressionUtil).decompressImage(any(byte[].class));
+    }
+
+    @Test
+    void getPhotoData_givenMissingPhoto_shouldReturnEmpty() {
+        UUID id = UUID.randomUUID();
+        when(photoRepository.findById(id)).thenReturn(Optional.empty());
+
+        assertThat(adapter.getPhotoData(id)).isEmpty();
     }
 }

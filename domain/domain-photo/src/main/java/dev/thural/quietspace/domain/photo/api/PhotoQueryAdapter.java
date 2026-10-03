@@ -3,6 +3,7 @@ package dev.thural.quietspace.domain.photo.api;
 import dev.thural.quietspace.domain.photo.Photo;
 import dev.thural.quietspace.domain.photo.PhotoRepository;
 import dev.thural.quietspace.domain.photo.api.dto.PhotoSummaryDTO;
+import dev.thural.quietspace.domain.photo.util.ImageCompressionUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +18,7 @@ import java.util.stream.Collectors;
 public class PhotoQueryAdapter implements PhotoQueryPort {
 
     private final PhotoRepository photoRepository;
+    private final ImageCompressionUtil imageCompressionUtil;
 
     @Override
     public Optional<PhotoSummaryDTO> getPhotoSummary(UUID photoId) {
@@ -35,6 +37,13 @@ public class PhotoQueryAdapter implements PhotoQueryPort {
         }
         return photoRepository.findAllById(photoIds).stream()
                 .collect(Collectors.toMap(Photo::getId, this::toSummary));
+    }
+
+    @Override
+    public Optional<byte[]> getPhotoData(UUID photoId) {
+        return photoRepository.findById(photoId)
+                .map(Photo::getData)
+                .map(imageCompressionUtil::decompressImage);
     }
 
     private PhotoSummaryDTO toSummary(Photo photo) {

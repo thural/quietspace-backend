@@ -1,15 +1,17 @@
-package dev.thural.quietspace.core.shared.ports;
+package dev.thural.quietspace.domain.photo.api;
 
 import java.util.UUID;
 
 /**
- * Shared-kernel port for user-profile mutations needed by modules that must
- * not depend on the user domain (e.g. photo handling during uploads).
+ * Consumer-owned port: the photo domain defines the user-profile access it
+ * needs, and the user domain provides the adapter.
  *
- * <p>Owned by core-shared and implemented by the user domain. Keeps the module
- * dependency pointing a single way: user &rarr; photo.</p>
+ * <p>Replaces the former shared-kernel {@code UserProfilePort} (which leaked
+ * domain concepts into core). Owning the contract here keeps the Gradle edge
+ * one-way ({@code user → photo}); the photo module never depends on the user
+ * module at build time.</p>
  */
-public interface UserProfilePort {
+public interface PhotoUserPort {
 
     /**
      * Resolve the id of the currently authenticated (signed-in) user.

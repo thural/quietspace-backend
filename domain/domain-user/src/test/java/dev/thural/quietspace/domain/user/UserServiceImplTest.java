@@ -3,9 +3,9 @@ package dev.thural.quietspace.domain.user;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.core.shared.enums.StatusType;
 import dev.thural.quietspace.core.eventing.TransactionalEventPublisher;
+import dev.thural.quietspace.core.eventing.UserDeletedEvent;
 import dev.thural.quietspace.core.shared.exception.CustomErrorException;
 import dev.thural.quietspace.core.shared.util.PagingProvider;
-import dev.thural.quietspace.domain.photo.PhotoService;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsRequest;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsResponse;
 import dev.thural.quietspace.domain.user.dto.UserRequest;
@@ -47,8 +47,6 @@ class UserServiceImplTest {
     @Mock
     private UserMapper userMapper;
     @Mock
-    private PhotoService photoService;
-    @Mock
     private UserQuery userQuery;
     @Mock
     private TransactionalEventPublisher eventPublisher;
@@ -60,7 +58,7 @@ class UserServiceImplTest {
 
     @BeforeEach
     void initMocks() {
-        userService = new UserServiceImpl(userMapper, userRepository, userQuery, photoService, eventPublisher, meterRegistry);
+        userService = new UserServiceImpl(userMapper, userRepository, userQuery, eventPublisher, meterRegistry);
     }
 
     private UUID userId;
@@ -173,6 +171,21 @@ class UserServiceImplTest {
 
         verify(userRepository, times(1)).findUserByUsername(any());
         verify(userRepository, times(1)).deleteById(userId);
+    }
+
+    @Test
+    void deleteUser_shouldPublishUserDeletedEvent() {
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(userRepository.findUserByUsername(any())).thenReturn(Optional.of(user));
+        SecurityContextHolder.setContext(securityContext);
+
+        userService.deleteUserById(userId);
+
+        var eventCaptor = org.mockito.ArgumentCaptor.forClass(UserDeletedEvent.class);
+        verify(eventPublisher, times(1)).publish(eventCaptor.capture());
+        assertThat(eventCaptor.getValue().getUserId()).isEqualTo(userId);
+        assertThat(eventCaptor.getValue().getAggregateId()).isEqualTo(userId);
+        assertThat(eventCaptor.getValue().getEventType()).isEqualTo("UserDeleted");
     }
 
     @Test

@@ -1,4 +1,4 @@
-package dev.thural.quietspace.core.shared.ports;
+package dev.thural.quietspace.core.messaging.port;
 
 import dev.thural.quietspace.core.shared.enums.StatusType;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -8,9 +8,8 @@ import java.util.UUID;
 /**
  * Driven port decoupling core WebSocket infrastructure from domain user management.
  *
- * <p>Core modules must not depend on domain modules. This interface is owned by
- * core-shared and implemented by the user domain, following the dependency-inversion
- * principle: core defines the contract, domain provides the adapter.</p>
+ * <p>Owned by the consuming module (core-messaging) per DIP, implemented by
+ * the user domain. Replaces the former shared-kernel port.</p>
  */
 public interface WebSocketUserPort {
 

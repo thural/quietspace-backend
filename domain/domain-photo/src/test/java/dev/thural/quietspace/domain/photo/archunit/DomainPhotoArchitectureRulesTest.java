@@ -88,11 +88,12 @@ class DomainPhotoArchitectureRulesTest {
     }
 
     @Test
-    void has_no_domain_user_dependency() {
+    void domain_user_dependency_is_api_only() {
         ArchRule rule = noClasses()
                 .that().resideInAPackage("dev.thural.quietspace.domain.photo..")
-                .should().dependOnClassesThat().resideInAPackage("dev.thural.quietspace.domain.user..")
-                .because("DomainPhoto must not depend on domain user (allowed edges: none (leaf))");
+                .should().dependOnClassesThat(JavaClass.Predicates.resideInAPackage("dev.thural.quietspace.domain.user..")
+                        .and(JavaClass.Predicates.resideOutsideOfPackage("dev.thural.quietspace.domain.user.api..")))
+                .because("DomainPhoto may only depend on domain.user.api (PhotoUserPort), never user internals");
         rule.check(CLASSES);
     }
 

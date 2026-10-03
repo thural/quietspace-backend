@@ -1,7 +1,7 @@
 package dev.thural.quietspace.domain.user;
 
 import dev.thural.quietspace.core.data.entity.BaseEntity;
-import dev.thural.quietspace.domain.photo.PhotoService;
+import dev.thural.quietspace.domain.photo.api.PhotoQueryPort;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsResponse;
 import dev.thural.quietspace.domain.user.dto.UserResponse;
@@ -16,7 +16,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class UserMapper {
 
-    private final PhotoService photoService;
+    private final PhotoQueryPort photoQueryPort;
 
     public UserResponse toResponse(User user) {
         PhotoResponse profilePhoto = getProfilePhoto(user);
@@ -61,8 +61,16 @@ public class UserMapper {
 
     private PhotoResponse getProfilePhoto(User user) {
         UUID photoId = user.getPhotoId();
-        return photoId == null ? null
-                : photoService.getPhotoById(photoId);
+        if (photoId == null) {
+            return null;
+        }
+        return photoQueryPort.getPhotoSummary(photoId)
+                .map(summary -> PhotoResponse.builder()
+                        .name(summary.name())
+                        .type(summary.type())
+                        .data(photoQueryPort.getPhotoData(photoId).orElse(null))
+                        .build())
+                .orElse(null);
     }
 
 }

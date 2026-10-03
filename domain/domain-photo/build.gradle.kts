@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(project(":core:core-shared"))
     implementation(project(":core:core-data"))
+    implementation(project(":core:core-eventing"))
     // NOTE: no domain dependencies — photo is a leaf. User access goes
     // through the shared-kernel UserProfilePort (implemented by domain-user).
     implementation("net.coobird:thumbnailator:0.4.20")

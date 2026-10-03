@@ -3,6 +3,7 @@ package dev.thural.quietspace.domain.user;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.core.shared.enums.StatusType;
 import dev.thural.quietspace.core.eventing.TransactionalEventPublisher;
+import dev.thural.quietspace.core.eventing.UserDeletedEvent;
 import dev.thural.quietspace.core.eventing.UserFollowedEvent;
 import dev.thural.quietspace.core.eventing.UserPrivacyChangedEvent;
 import dev.thural.quietspace.core.eventing.UserUnfollowedEvent;
@@ -11,7 +12,6 @@ import dev.thural.quietspace.core.shared.exception.UnauthorizedException;
 import dev.thural.quietspace.core.shared.exception.UserNotFoundException;
 import dev.thural.quietspace.core.shared.util.PageUtils;
 import dev.thural.quietspace.core.shared.util.PagingProvider;
-import dev.thural.quietspace.domain.photo.PhotoService;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsRequest;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsResponse;
 import dev.thural.quietspace.domain.user.dto.UserRequest;
@@ -50,7 +50,6 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final UserRepository userRepository;
     private final UserQuery userQuery;
-    private final PhotoService photoService;
     private final TransactionalEventPublisher eventPublisher;
     private final MeterRegistry meterRegistry;
     private final Counter followCounter;
@@ -59,12 +58,11 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     public UserServiceImpl(UserMapper userMapper, UserRepository userRepository, UserQuery userQuery,
-                           PhotoService photoService, TransactionalEventPublisher eventPublisher,
+                           TransactionalEventPublisher eventPublisher,
                            MeterRegistry meterRegistry) {
         this.userMapper = userMapper;
         this.userRepository = userRepository;
         this.userQuery = userQuery;
-        this.photoService = photoService;
         this.eventPublisher = eventPublisher;
         this.meterRegistry = meterRegistry;
         this.followCounter = Counter.builder("domain.user.follow.total").register(meterRegistry);
@@ -195,7 +193,7 @@ public class UserServiceImpl implements UserService {
         if (!hasAdminRole && !signedUser.getId().equals(userId))
             throw new UnauthorizedException("user denied to delete resource");
         userRepository.deleteById(userId);
-        photoService.deletePhotoByEntityId(userId);
+        eventPublisher.publish(new UserDeletedEvent(userId));
     }
 
     @Override

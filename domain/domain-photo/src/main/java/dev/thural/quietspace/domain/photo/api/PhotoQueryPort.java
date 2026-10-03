@@ -32,4 +32,14 @@ public interface PhotoQueryPort {
      * @return snapshots keyed by photo id; missing ids are absent from the map
      */
     Map<UUID, PhotoSummaryDTO> getPhotosSummary(Set<UUID> photoIds);
+
+    /**
+     * Decompressed binary payload for rendering (e.g. avatars in user profiles).
+     *
+     * <p>Decompression stays inside the photo module; callers never touch the
+     * stored bytes directly.</p>
+     *
+     * @return decompressed bytes, or empty if no photo with the id exists
+     */
+    Optional<byte[]> getPhotoData(UUID photoId);
 }

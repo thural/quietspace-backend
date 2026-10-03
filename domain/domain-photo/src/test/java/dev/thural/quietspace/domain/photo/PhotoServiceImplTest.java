@@ -3,7 +3,7 @@ package dev.thural.quietspace.domain.photo;
 import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.core.shared.exception.ImageUploadException;
 import dev.thural.quietspace.core.shared.exception.UnsupportedImageTypeException;
-import dev.thural.quietspace.core.shared.ports.UserProfilePort;
+import dev.thural.quietspace.domain.photo.api.PhotoUserPort;
 import dev.thural.quietspace.domain.photo.util.ImageCompressionUtil;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
 import jakarta.persistence.EntityNotFoundException;
@@ -32,7 +32,7 @@ import static org.mockito.Mockito.when;
 class PhotoServiceImplTest {
 
     @Mock
-    private UserProfilePort userProfile;
+    private PhotoUserPort userProfile;
     @Mock
     private PhotoRepository photoRepository;
     @Mock

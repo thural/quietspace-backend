@@ -1,7 +1,9 @@
 package dev.thural.quietspace.domain.user;
 
 import dev.thural.quietspace.core.shared.enums.Role;
-import dev.thural.quietspace.domain.photo.PhotoService;
+import dev.thural.quietspace.core.shared.enums.EntityType;
+import dev.thural.quietspace.domain.photo.api.PhotoQueryPort;
+import dev.thural.quietspace.domain.photo.api.dto.PhotoSummaryDTO;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
 import dev.thural.quietspace.domain.user.dto.ProfileSettingsResponse;
 import dev.thural.quietspace.domain.user.dto.UserResponse;
@@ -15,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,7 +27,7 @@ import static org.mockito.Mockito.*;
 class UserMapperTest {
 
     @Mock
-    private PhotoService photoService;
+    private PhotoQueryPort photoQueryPort;
 
     @InjectMocks
     private UserMapper userMapper;
@@ -32,6 +35,7 @@ class UserMapperTest {
     private User user;
     private User followerUser;
     private PhotoResponse profilePhoto;
+    private PhotoSummaryDTO photoSummary;
     private UUID photoId;
 
     @BeforeEach
@@ -64,12 +68,16 @@ class UserMapperTest {
                 .type("image/jpeg")
                 .data(new byte[]{1, 2, 3})
                 .build();
+
+        photoSummary = new PhotoSummaryDTO(
+                photoId, "profile.jpg", "image/jpeg", user.getId(), photoId, EntityType.USER);
     }
 
     @Test
     void toResponse_shouldConvertUserToUserResponse() {
         // Given
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toResponse(user);
@@ -80,13 +88,16 @@ class UserMapperTest {
         assertThat(result.getUsername()).isEqualTo(user.getUsername());
         assertThat(result.getEmail()).isEqualTo(user.getEmail());
         assertThat(result.getRole()).isEqualTo(user.getRole().name());
-        assertThat(result.getPhoto()).isEqualTo(profilePhoto);
+        assertThat(result.getPhoto()).isNotNull();
+        assertThat(result.getPhoto().getName()).isEqualTo("profile.jpg");
+        assertThat(result.getPhoto().getType()).isEqualTo("image/jpeg");
+        assertThat(result.getPhoto().getData()).isEqualTo(new byte[]{1, 2, 3});
         assertThat(result.getIsFollower()).isTrue(); // User is in their own followers list
         assertThat(result.getIsFollowing()).isTrue(); // User is in their own following list
         assertThat(result.getIsPrivateAccount()).isEqualTo(user.getProfileSettings().getIsPrivateAccount());
         assertThat(result.getBio()).isEqualTo(user.getProfileSettings().getBio());
         
-        verify(photoService).getPhotoById(photoId);
+        verify(photoQueryPort).getPhotoSummary(photoId);
     }
 
     @Test
@@ -100,14 +111,15 @@ class UserMapperTest {
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getPhoto()).isNull();
-        verify(photoService, never()).getPhotoById(any());
+        verify(photoQueryPort, never()).getPhotoSummary(any());
     }
 
     @Test
     void toResponse_shouldHandleUserNotInFollowers() {
         // Given
         user.setFollowers(List.of());
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toResponse(user);
@@ -122,7 +134,8 @@ class UserMapperTest {
     void toResponse_shouldHandleUserNotInFollowing() {
         // Given
         user.setFollowings(List.of());
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toResponse(user);
@@ -138,7 +151,8 @@ class UserMapperTest {
         // Given
         user.setFollowers(null);
         user.setFollowings(null);
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toResponse(user);
@@ -152,7 +166,8 @@ class UserMapperTest {
     @Test
     void toProfileResponse_shouldConvertUserToProfileResponse() {
         // Given
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toProfileResponse(user);
@@ -163,13 +178,15 @@ class UserMapperTest {
         assertThat(result.getUsername()).isEqualTo(user.getUsername());
         assertThat(result.getEmail()).isEqualTo(user.getEmail());
         assertThat(result.getRole()).isEqualTo(user.getRole().name());
-        assertThat(result.getPhoto()).isEqualTo(profilePhoto);
+        assertThat(result.getPhoto()).isNotNull();
+        assertThat(result.getPhoto().getName()).isEqualTo("profile.jpg");
+        assertThat(result.getPhoto().getData()).isEqualTo(new byte[]{1, 2, 3});
         assertThat(result.getIsPrivateAccount()).isEqualTo(user.getProfileSettings().getIsPrivateAccount());
         assertThat(result.getBio()).isEqualTo(user.getProfileSettings().getBio());
         assertThat(result.getSettings()).isNotNull();
         assertThat(result.getSettings().getId()).isEqualTo(user.getProfileSettings().getId());
         
-        verify(photoService).getPhotoById(photoId);
+        verify(photoQueryPort).getPhotoSummary(photoId);
     }
 
     @Test
@@ -183,13 +200,14 @@ class UserMapperTest {
         // Then
         assertThat(result).isNotNull();
         assertThat(result.getPhoto()).isNull();
-        verify(photoService, never()).getPhotoById(any());
+        verify(photoQueryPort, never()).getPhotoSummary(any());
     }
 
     @Test
     void toProfileResponse_shouldIncludeSettings() {
         // Given
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toProfileResponse(user);
@@ -277,27 +295,42 @@ class UserMapperTest {
 
         // Then
         assertThat(result.getPhoto()).isNull();
-        verify(photoService, never()).getPhotoById(any());
+        verify(photoQueryPort, never()).getPhotoSummary(any());
     }
 
     @Test
-    void getProfilePhoto_shouldCallPhotoServiceWhenPhotoIdExists() {
+    void getProfilePhoto_shouldReturnNullWhenSummaryMissing() {
         // Given
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.empty());
+
+        // When
+        UserResponse result = userMapper.toResponse(user);
+
+        // Then
+        assertThat(result.getPhoto()).isNull();
+        verify(photoQueryPort, never()).getPhotoData(any());
+    }
+
+    @Test
+    void getProfilePhoto_shouldCallPhotoQueryPortWhenPhotoIdExists() {
+        // Given
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toResponse(user);
 
         // Then
         assertThat(result.getPhoto()).isNotNull();
-        verify(photoService).getPhotoById(photoId);
+        verify(photoQueryPort).getPhotoSummary(photoId);
     }
 
     @Test
     void toResponse_shouldHandleAdminRole() {
         // Given
         user.setRole(Role.ADMIN);
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toResponse(user);
@@ -311,7 +344,8 @@ class UserMapperTest {
     void toResponse_shouldHandleNullProfileSettings() {
         // Given
         user.setProfileSettings(null);
-        when(photoService.getPhotoById(photoId)).thenReturn(profilePhoto);
+        when(photoQueryPort.getPhotoSummary(photoId)).thenReturn(Optional.of(photoSummary));
+        when(photoQueryPort.getPhotoData(photoId)).thenReturn(Optional.of(profilePhoto.getData()));
 
         // When
         UserResponse result = userMapper.toResponse(user);
