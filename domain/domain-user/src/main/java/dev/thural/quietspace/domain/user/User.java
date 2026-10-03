@@ -1,7 +1,7 @@
 package dev.thural.quietspace.domain.user;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import dev.thural.quietspace.core.shared.entity.BaseEntity;
+import dev.thural.quietspace.core.data.entity.BaseEntity;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.core.shared.enums.StatusType;
 import jakarta.persistence.*;

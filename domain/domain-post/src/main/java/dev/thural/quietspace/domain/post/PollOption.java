@@ -1,7 +1,7 @@
 package dev.thural.quietspace.domain.post;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import dev.thural.quietspace.core.shared.entity.BaseEntity;
+import dev.thural.quietspace.core.data.entity.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;

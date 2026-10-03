@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.user;
 
-import dev.thural.quietspace.core.shared.entity.BaseEntity;
+import dev.thural.quietspace.core.data.entity.BaseEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToOne;
 import jakarta.validation.constraints.NotNull;

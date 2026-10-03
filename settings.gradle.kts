@@ -2,6 +2,7 @@ rootProject.name = "quietspace-platform"
 
 include("core:core-shared")
 include("core:core-data")
+include("core:core-eventing")
 include("core:core-web")
 include("core:core-security")
 include("core:core-messaging")

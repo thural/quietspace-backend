@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(project(":core:core-shared"))
     implementation(project(":core:core-data"))
+    implementation(project(":core:core-eventing"))
     implementation(project(":domain:domain-user"))
     implementation(project(":domain:domain-photo"))
     implementation(project(":domain:domain-reaction"))

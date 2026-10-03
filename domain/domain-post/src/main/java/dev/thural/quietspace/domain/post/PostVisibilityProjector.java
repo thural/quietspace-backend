@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.post;
 
-import dev.thural.quietspace.core.shared.event.*;
+import dev.thural.quietspace.core.eventing.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;

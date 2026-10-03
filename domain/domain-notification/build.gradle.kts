@@ -5,6 +5,7 @@ plugins {
 dependencies {
     implementation(project(":core:core-shared"))
     implementation(project(":core:core-data"))
+    implementation(project(":core:core-eventing"))
     implementation(project(":core:core-messaging"))
     // NOTE: no domain dependencies — notification is a sink. Cross-domain data
     // arrives via consumer-owned ports (adapters live in provider modules).

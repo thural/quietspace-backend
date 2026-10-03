@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.notification;
 
-import dev.thural.quietspace.core.shared.entity.BaseEntity;
+import dev.thural.quietspace.core.data.entity.BaseEntity;
 import dev.thural.quietspace.core.shared.enums.EntityType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;

@@ -1,7 +1,7 @@
 package dev.thural.quietspace.domain.chat;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import dev.thural.quietspace.core.shared.entity.BaseEntity;
+import dev.thural.quietspace.core.data.entity.BaseEntity;
 import dev.thural.quietspace.domain.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

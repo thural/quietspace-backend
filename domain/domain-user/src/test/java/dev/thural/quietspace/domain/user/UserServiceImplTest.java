@@ -2,7 +2,7 @@ package dev.thural.quietspace.domain.user;
 
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.core.shared.enums.StatusType;
-import dev.thural.quietspace.core.shared.event.TransactionalEventPublisher;
+import dev.thural.quietspace.core.eventing.TransactionalEventPublisher;
 import dev.thural.quietspace.core.shared.exception.CustomErrorException;
 import dev.thural.quietspace.core.shared.util.PagingProvider;
 import dev.thural.quietspace.domain.photo.PhotoService;
@@ -379,7 +379,7 @@ class UserServiceImplTest {
         userService.saveProfileSettings(request);
 
         verify(eventPublisher).publish(argThat(event ->
-                event instanceof dev.thural.quietspace.core.shared.event.UserPrivacyChangedEvent changed
+                event instanceof dev.thural.quietspace.core.eventing.UserPrivacyChangedEvent changed
                         && changed.getUserId().equals(user.getId())
                         && changed.isPrivate()));
     }
@@ -459,7 +459,7 @@ class UserServiceImplTest {
         assertThat(signedUser.getFollowings()).doesNotContain(target);
         assertThat(target.getFollowers()).doesNotContain(signedUser);
         verify(eventPublisher).publish(argThat(event ->
-                event instanceof dev.thural.quietspace.core.shared.event.UserUnfollowedEvent unfollowed
+                event instanceof dev.thural.quietspace.core.eventing.UserUnfollowedEvent unfollowed
                         && unfollowed.getFollowerId().equals(signedUser.getId())
                         && unfollowed.getFollowedId().equals(target.getId())));
     }

@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.user;
 
-import dev.thural.quietspace.core.shared.util.OffsetDateTimeProvider;
+import dev.thural.quietspace.core.data.audit.OffsetDateTimeProvider;
 import dev.thural.quietspace.domain.user.audit.ApplicationAuditAware;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

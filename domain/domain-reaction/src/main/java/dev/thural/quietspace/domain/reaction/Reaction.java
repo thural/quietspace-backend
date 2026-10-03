@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.reaction;
 
-import dev.thural.quietspace.core.shared.entity.BaseEntity;
+import dev.thural.quietspace.core.data.entity.BaseEntity;
 import dev.thural.quietspace.core.shared.enums.EntityType;
 import dev.thural.quietspace.core.shared.enums.ReactionType;
 import jakarta.persistence.Column;

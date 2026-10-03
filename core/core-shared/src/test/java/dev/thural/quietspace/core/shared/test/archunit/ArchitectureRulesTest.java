@@ -97,5 +97,6 @@ public class ArchitectureRulesTest {
     static final ArchRule entities_should_be_package_private_or_public = classes()
             .that().areAnnotatedWith("jakarta.persistence.Entity")
             .should().bePackagePrivate().orShould().bePublic()
+            .allowEmptyShould(true)
             .because("Entities should be package-private or public");
 }

@@ -18,16 +18,6 @@ class DomainUserArchitectureRulesTest {
             .importPackages("dev.thural.quietspace.domain.user");
 
     @Test
-    void has_no_core_data_dependency() {
-        ArchRule rule = noClasses()
-                .that().resideInAPackage("dev.thural.quietspace.domain.user..")
-                .should().dependOnClassesThat().resideInAPackage("dev.thural.quietspace.core.data..")
-                .allowEmptyShould(true)
-                .because("DomainUserArchitectureRulesTest must not depend on core.data");
-        rule.check(CLASSES);
-    }
-
-    @Test
     void has_no_core_web_dependency() {
         ArchRule rule = noClasses()
                 .that().resideInAPackage("dev.thural.quietspace.domain.user..")

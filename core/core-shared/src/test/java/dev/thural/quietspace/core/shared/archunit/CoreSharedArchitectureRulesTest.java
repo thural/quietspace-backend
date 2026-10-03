@@ -55,4 +55,14 @@ class CoreSharedArchitectureRulesTest {
                 .because("CoreSharedArchitectureRulesTest must not depend on core.messaging");
         rule.check(CLASSES);
     }
+
+    @Test
+    void has_no_core_eventing_dependency() {
+        ArchRule rule = noClasses()
+                .that().resideInAPackage("dev.thural.quietspace.core.shared..")
+                .should().dependOnClassesThat().resideInAPackage("dev.thural.quietspace.core.eventing..")
+                .allowEmptyShould(true)
+                .because("CoreSharedArchitectureRulesTest must not depend on core.eventing");
+        rule.check(CLASSES);
+    }
 }

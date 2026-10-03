@@ -1,8 +1,8 @@
 package dev.thural.quietspace.domain.user.auth;
 
 import dev.thural.quietspace.core.shared.enums.Role;
-import dev.thural.quietspace.core.shared.event.TransactionalEventPublisher;
-import dev.thural.quietspace.core.shared.event.UserRegisteredEvent;
+import dev.thural.quietspace.core.eventing.TransactionalEventPublisher;
+import dev.thural.quietspace.core.eventing.UserRegisteredEvent;
 import dev.thural.quietspace.core.shared.exception.ActivationTokenException;
 import dev.thural.quietspace.core.shared.exception.UserNotFoundException;
 import dev.thural.quietspace.core.security.port.JwtTokenService;

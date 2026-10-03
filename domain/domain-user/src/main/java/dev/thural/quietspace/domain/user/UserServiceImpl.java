@@ -2,10 +2,10 @@ package dev.thural.quietspace.domain.user;
 
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.core.shared.enums.StatusType;
-import dev.thural.quietspace.core.shared.event.TransactionalEventPublisher;
-import dev.thural.quietspace.core.shared.event.UserFollowedEvent;
-import dev.thural.quietspace.core.shared.event.UserPrivacyChangedEvent;
-import dev.thural.quietspace.core.shared.event.UserUnfollowedEvent;
+import dev.thural.quietspace.core.eventing.TransactionalEventPublisher;
+import dev.thural.quietspace.core.eventing.UserFollowedEvent;
+import dev.thural.quietspace.core.eventing.UserPrivacyChangedEvent;
+import dev.thural.quietspace.core.eventing.UserUnfollowedEvent;
 import dev.thural.quietspace.core.shared.exception.CustomErrorException;
 import dev.thural.quietspace.core.shared.exception.UnauthorizedException;
 import dev.thural.quietspace.core.shared.exception.UserNotFoundException;

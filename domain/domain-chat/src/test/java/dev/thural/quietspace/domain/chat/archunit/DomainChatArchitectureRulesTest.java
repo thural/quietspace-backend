@@ -18,16 +18,6 @@ class DomainChatArchitectureRulesTest {
             .importPackages("dev.thural.quietspace.domain.chat");
 
     @Test
-    void has_no_core_data_dependency() {
-        ArchRule rule = noClasses()
-                .that().resideInAPackage("dev.thural.quietspace.domain.chat..")
-                .should().dependOnClassesThat().resideInAPackage("dev.thural.quietspace.core.data..")
-                .allowEmptyShould(true)
-                .because("DomainChatArchitectureRulesTest must not depend on core.data");
-        rule.check(CLASSES);
-    }
-
-    @Test
     void has_no_core_web_dependency() {
         ArchRule rule = noClasses()
                 .that().resideInAPackage("dev.thural.quietspace.domain.chat..")

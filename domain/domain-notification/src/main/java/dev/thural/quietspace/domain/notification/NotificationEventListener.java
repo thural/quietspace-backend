@@ -1,7 +1,8 @@
 package dev.thural.quietspace.domain.notification;
 
 import dev.thural.quietspace.core.shared.enums.EntityType;
-import dev.thural.quietspace.core.shared.event.*;
+import dev.thural.quietspace.core.eventing.*;
+import dev.thural.quietspace.core.shared.event.EmailEvent;
 import dev.thural.quietspace.core.shared.service.impl.EmailEventPublisher;
 import dev.thural.quietspace.domain.notification.port.NotificationCommentPort;
 import dev.thural.quietspace.domain.notification.port.NotificationPostPort;

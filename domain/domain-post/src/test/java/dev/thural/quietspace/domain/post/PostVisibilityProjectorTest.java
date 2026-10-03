@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.post;
 
-import dev.thural.quietspace.core.shared.event.*;
+import dev.thural.quietspace.core.eventing.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
