@@ -1,0 +1,46 @@
+# core-web — Global HTTP Concerns (Exceptions + Docs + Probes)
+
+**Gradle:** `:core:core-web` · **Package root:** `dev.thural.quietspace.core.web`
+**Dependencies:** `implementation(project(":core:core-shared"))`;
+starters (web/actuator/security/amqp/mail/validation/data-jpa/thymeleaf/websocket),
+`mapstruct`, `jjwt-api/impl/jackson`, Lombok, `springdoc-openapi-starter-webmvc-ui`.
+**ArchUnit:** `CoreWebArchitectureRulesTest` — must NOT depend on `core.data`,
+`core.security`, `core.messaging`.
+
+## 1. Responsibilities / Features
+
+Thin edge module for uniform HTTP behavior:
+
+- Global REST error translation: 17 `@ExceptionHandler`s mapping
+  `JwtException`, `EntityNotFound`, `DataIntegrity`, validation,
+  `BadCredentials`, `AccessDenied` and all `core-shared` custom exceptions →
+  `CustomErrorResponse` with correct `HttpStatus`.
+- STOMP error bridge: `@MessageExceptionHandler(CustomMessagingException) →
+  @SendTo("/error")`.
+- OpenAPI/JWT documentation bootstrap (title/version/contact/license,
+  `localhost:8080` + `quietspace.live` servers, `bearerAuth` scheme + global
+  `SecurityRequirement`).
+- Anonymous liveness/smoke probes also allow-listed in `core-security`.
+
+## 2. External API — consumed by other modules / app / clients
+
+Everything here is external by design (no internal services):
+
+| Type | Consumed as |
+|---|---|
+| `GlobalExceptionHandler` (`@ControllerAdvice`) | Global REST error contract — all services inherit its `CustomErrorResponse` shape |
+| `MessagingExceptionHandler` (`@Controller`) | WS `/error` contract |
+| `OpenApiConfig#customOpenAPI` (`@Configuration`) | Swagger UI bearer-auth documentation |
+| `HealthController` (`GET /health → {"status":"UP"}`) | Public unauthenticated liveness probe |
+| `HelloController` (`GET /hello → "Hello Backend"`, `GET /hello/get-remote-host`) | Public smoke/debug endpoint |
+
+## 3. Internal / Encapsulated logic
+
+None — no helpers, aspects, or private services. Field-error →
+`List<Map<String,String>>` mapping inside handlers is inline and not reused.
+
+## 4. Consumers
+
+`app/quietspace-app` (component scan picks up advice/controllers/OpenAPI).
+Depends only on `core-shared`; deliberately isolated from
+`core-security/messaging/data` per ArchUnit.
