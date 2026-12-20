@@ -97,6 +97,10 @@ springBoot {
     mainClass.set("dev.thural.quietspace.QuietspaceApplication")
 }
 
+tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
+    workingDir = rootProject.projectDir
+}
+
 tasks.jar {
     enabled = false
 }

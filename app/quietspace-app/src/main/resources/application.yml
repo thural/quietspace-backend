@@ -7,7 +7,7 @@ spring:
     virtual:
       enabled: true
   config:
-    import: optional:file:.env
+    import: optional:file:.env[.properties]
   servlet:
     multipart:
       enabled: true

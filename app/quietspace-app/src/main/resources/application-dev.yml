@@ -9,7 +9,7 @@ spring:
     restart:
       enabled: true
   datasource:
-    url: jdbc:h2:mem:quietspace
+    url: jdbc:h2:mem:quietspace;MODE=MYSQL;DB_CLOSE_DELAY=-1;NON_KEYWORDS=user
     driver-class-name: org.h2.Driver
     username: sa
     password:
