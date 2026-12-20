@@ -120,13 +120,17 @@ management:
   endpoints:
     web:
       exposure:
-        include: health, auditevents, metrics, prometheus
+        include: health, auditevents, info, metrics, prometheus
   endpoint:
     health:
       show-details: when-authorized
+      probes:
+        enabled: true
+    prometheus:
+      enabled: true
   metrics:
     tags:
-      application: quietspace-backend
+      application: ${spring.application.name:quietspace-backend}
   tracing:
     sampling:
       probability: 1.0

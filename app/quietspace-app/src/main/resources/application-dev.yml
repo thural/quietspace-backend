@@ -43,5 +43,10 @@ logging:
       max-file-size: 2MB
       max-history: 3
 
+management:
+  endpoint:
+    health:
+      show-details: always
+
 server:
   port: 8080
