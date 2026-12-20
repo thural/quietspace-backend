@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -42,5 +43,58 @@ class EventSerializerTest {
     void serialize_null_returnsNullString() {
         String json = serializer.serialize(null);
         assertThat(json).isEqualTo("null");
+    }
+
+    @Test
+    void deserialize_withoutType_resolvesAllEventTypes() {
+        UUID userId = UUID.randomUUID();
+        UUID postId = UUID.randomUUID();
+        UUID chatId = UUID.randomUUID();
+        List<DomainEvent> events = List.of(
+                new UserRegisteredEvent(userId, "john", "john@example.com", "123456"),
+                new UserDeletedEvent(userId),
+                new UserFollowedEvent(userId, UUID.randomUUID()),
+                new UserUnfollowedEvent(userId, UUID.randomUUID()),
+                new UserPrivacyChangedEvent(userId, true),
+                new PostCreatedEvent(postId, userId, "title", "body"),
+                new CommentCreatedEvent(UUID.randomUUID(), postId, userId, "nice"),
+                new ReactionAddedEvent(UUID.randomUUID(), postId, "urn:quietspace:post", "like", userId),
+                new MessageSentEvent(UUID.randomUUID(), chatId, userId, "hello")
+        );
+
+        for (DomainEvent original : events) {
+            DomainEvent roundTripped = serializer.deserialize(serializer.serialize(original));
+
+            assertThat(roundTripped).isInstanceOf(original.getClass());
+            assertThat(roundTripped.getEventId()).isEqualTo(original.getEventId());
+            assertThat(roundTripped.getEventType()).isEqualTo(original.getEventType());
+            assertThat(roundTripped.getAggregateType()).isEqualTo(original.getAggregateType());
+            assertThat(roundTripped.getAggregateId()).isEqualTo(original.getAggregateId());
+        }
+    }
+
+    @Test
+    void deserialize_withoutType_preservesUserPrivacyFlag() {
+        var original = new UserPrivacyChangedEvent(UUID.randomUUID(), true);
+
+        var roundTripped = (UserPrivacyChangedEvent) serializer.deserialize(serializer.serialize(original));
+
+        assertThat(roundTripped.isPrivate()).isTrue();
+    }
+
+    @Test
+    void deserialize_withoutType_givenUnknownEventType_throwsIllegalArgumentException() {
+        String json = "{\"eventType\":\"UnknownEvent\"}";
+
+        assertThatThrownBy(() -> serializer.deserialize(json))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Unknown domain event type");
+    }
+
+    @Test
+    void deserialize_withoutType_givenMissingEventType_throwsIllegalArgumentException() {
+        assertThatThrownBy(() -> serializer.deserialize("{}"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("missing eventType");
     }
 }

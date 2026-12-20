@@ -18,6 +18,7 @@ public class RabbitMQConfig {
 
     // Domain Events Exchange
     static final String DOMAIN_EVENTS_EXCHANGE = "domain.events";
+    static final String DOMAIN_EVENTS_QUEUE = "domain.events.queue";
 
     @Bean
     TopicExchange emailExchange() {
@@ -59,7 +60,7 @@ public class RabbitMQConfig {
 
     @Bean
     Queue domainEventsQueue() {
-        return QueueBuilder.durable("domain.events.queue").build();
+        return QueueBuilder.durable(DOMAIN_EVENTS_QUEUE).build();
     }
 
     @Bean

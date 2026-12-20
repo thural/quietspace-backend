@@ -11,6 +11,7 @@ plugins {
 dependencies {
     implementation(project(":core:core-shared"))
     implementation(project(":core:core-security"))
+    implementation(project(":core:core-eventing"))
     implementation("org.springframework.boot:spring-boot-starter-web")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
