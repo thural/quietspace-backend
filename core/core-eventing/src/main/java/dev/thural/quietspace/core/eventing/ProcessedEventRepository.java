@@ -1,12 +1,10 @@
 package dev.thural.quietspace.core.eventing;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 
 import java.util.UUID;
 
-public interface ProcessedEventRepository extends JpaRepository<ProcessedEvent, UUID> {
+public interface ProcessedEventRepository extends JpaRepository<ProcessedEvent, ProcessedEventId> {
 
-    @Query("SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END FROM ProcessedEvent p WHERE p.eventId = :eventId")
-    boolean existsByEventId(UUID eventId);
+    boolean existsByEventIdAndConsumer(UUID eventId, String consumer);
 }

@@ -32,7 +32,7 @@ class PostVisibilityProjectorTest {
     void onUserRegistered_shouldInsertDefaultPublicRow() {
         UUID userId = UUID.randomUUID();
         var event = new UserRegisteredEvent(userId, "u", "u@test.com", "123456");
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(visibilityRepository.findById(userId)).thenReturn(Optional.empty());
 
         projector.onUserRegistered(event);
@@ -41,13 +41,17 @@ class PostVisibilityProjectorTest {
         verify(visibilityRepository).save(captor.capture());
         assertThat(captor.getValue().getAuthorId()).isEqualTo(userId);
         assertThat(captor.getValue().getIsPrivate()).isFalse();
+
+        var processedCaptor = ArgumentCaptor.forClass(ProcessedEvent.class);
+        verify(processedEventRepository).save(processedCaptor.capture());
+        assertThat(processedCaptor.getValue().getConsumer()).isEqualTo("post-visibility");
     }
 
     @Test
     void onUserPrivacyChanged_shouldUpsertRow() {
         UUID userId = UUID.randomUUID();
         var event = new UserPrivacyChangedEvent(userId, true);
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(visibilityRepository.findById(userId)).thenReturn(Optional.empty());
 
         projector.onUserPrivacyChanged(event);
@@ -62,7 +66,7 @@ class PostVisibilityProjectorTest {
         UUID followerId = UUID.randomUUID();
         UUID followedId = UUID.randomUUID();
         var event = new UserFollowedEvent(followerId, followedId);
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(accessRepository.existsByViewerIdAndAuthorId(followerId, followedId)).thenReturn(false);
 
         projector.onUserFollowed(event);
@@ -75,7 +79,7 @@ class PostVisibilityProjectorTest {
         UUID followerId = UUID.randomUUID();
         UUID followedId = UUID.randomUUID();
         var event = new UserFollowedEvent(followerId, followedId);
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(accessRepository.existsByViewerIdAndAuthorId(followerId, followedId)).thenReturn(true);
 
         projector.onUserFollowed(event);
@@ -88,7 +92,7 @@ class PostVisibilityProjectorTest {
         UUID followerId = UUID.randomUUID();
         UUID followedId = UUID.randomUUID();
         var event = new UserUnfollowedEvent(followerId, followedId);
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
 
         projector.onUserUnfollowed(event);
 
@@ -99,7 +103,7 @@ class PostVisibilityProjectorTest {
     void onEvent_givenAlreadyProcessed_shouldSkip() {
         UUID userId = UUID.randomUUID();
         var event = new UserPrivacyChangedEvent(userId, true);
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(true);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(true);
 
         projector.onUserPrivacyChanged(event);
 

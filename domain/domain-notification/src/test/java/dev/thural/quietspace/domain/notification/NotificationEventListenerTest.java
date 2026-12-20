@@ -8,6 +8,7 @@ import dev.thural.quietspace.domain.notification.port.NotificationCommentPort;
 import dev.thural.quietspace.domain.notification.port.NotificationPostPort;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -47,7 +48,7 @@ class NotificationEventListenerTest {
     }
 
     private void stubCommon(Notification notification) {
-        when(processedEventRepository.existsByEventId(any())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(notificationRepository.save(any(Notification.class))).thenReturn(notification);
         when(notificationMapper.toResponse(any(Notification.class)))
                 .thenReturn(new NotificationResponse());
@@ -62,13 +63,15 @@ class NotificationEventListenerTest {
 
         verify(notificationRepository).save(any(Notification.class));
         verify(emailEventPublisher).publish(any(EmailEvent.class));
-        verify(processedEventRepository).save(any());
+        var captor = ArgumentCaptor.forClass(ProcessedEvent.class);
+        verify(processedEventRepository).save(captor.capture());
+        org.assertj.core.api.Assertions.assertThat(captor.getValue().getConsumer()).isEqualTo("notification");
     }
 
     @Test
     void onUserRegistered_givenAlreadyProcessed_shouldSkip() {
         var event = new UserRegisteredEvent(UUID.randomUUID(), "user", "u@x.com", "123456");
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(true);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(true);
 
         listener.onUserRegistered(event);
 
@@ -79,7 +82,7 @@ class NotificationEventListenerTest {
     @Test
     void onPostCreated_shouldMarkProcessed() {
         var event = new PostCreatedEvent(UUID.randomUUID(), UUID.randomUUID(), "t", "b");
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
 
         listener.onPostCreated(event);
 
@@ -133,7 +136,7 @@ class NotificationEventListenerTest {
     @Test
     void onMessageSent_shouldMarkProcessed() {
         var event = new MessageSentEvent(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "hi");
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
 
         listener.onMessageSent(event);
 

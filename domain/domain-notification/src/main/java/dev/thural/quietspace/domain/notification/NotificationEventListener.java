@@ -27,6 +27,8 @@ import static dev.thural.quietspace.domain.notification.NotificationType.POST_RE
 @RequiredArgsConstructor
 public class NotificationEventListener {
 
+    private static final String CONSUMER = "notification";
+
     private final NotificationRepository notificationRepository;
     private final NotificationMapper notificationMapper;
     private final NotificationCommentPort commentPort;
@@ -41,7 +43,7 @@ public class NotificationEventListener {
     @EventListener
     @Transactional
     public void onUserRegistered(UserRegisteredEvent event) {
-        if (processedEventRepository.existsByEventId(event.getEventId())) {
+        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
             log.debug("Event {} already processed, skipping", event.getEventId());
             return;
         }
@@ -59,6 +61,7 @@ public class NotificationEventListener {
         sendActivationEmail(event);
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(event.getEventId())
+                .consumer(CONSUMER)
                 .eventType(event.getEventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
@@ -81,7 +84,7 @@ public class NotificationEventListener {
     @EventListener
     @Transactional
     public void onPostCreated(PostCreatedEvent event) {
-        if (processedEventRepository.existsByEventId(event.getEventId())) {
+        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
             log.debug("Event {} already processed, skipping", event.getEventId());
             return;
         }
@@ -89,6 +92,7 @@ public class NotificationEventListener {
         // Handle mentions, etc.
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(event.getEventId())
+                .consumer(CONSUMER)
                 .eventType(event.getEventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
@@ -97,7 +101,7 @@ public class NotificationEventListener {
     @EventListener
     @Transactional
     public void onCommentCreated(CommentCreatedEvent event) {
-        if (processedEventRepository.existsByEventId(event.getEventId())) {
+        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
             log.debug("Event {} already processed, skipping", event.getEventId());
             return;
         }
@@ -113,6 +117,7 @@ public class NotificationEventListener {
         sendNotification(getUserIdByPostId(event.getPostId()), notification);
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(event.getEventId())
+                .consumer(CONSUMER)
                 .eventType(event.getEventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
@@ -121,7 +126,7 @@ public class NotificationEventListener {
     @EventListener
     @Transactional
     public void onReactionAdded(ReactionAddedEvent event) {
-        if (processedEventRepository.existsByEventId(event.getEventId())) {
+        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
             log.debug("Event {} already processed, skipping", event.getEventId());
             return;
         }
@@ -142,6 +147,7 @@ public class NotificationEventListener {
         sendNotification(getRecipientId(toNotificationType(event.getContentType()), event.getContentId()), notification);
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(event.getEventId())
+                .consumer(CONSUMER)
                 .eventType(event.getEventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
@@ -150,7 +156,7 @@ public class NotificationEventListener {
     @EventListener
     @Transactional
     public void onMessageSent(MessageSentEvent event) {
-        if (processedEventRepository.existsByEventId(event.getEventId())) {
+        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
             log.debug("Event {} already processed, skipping", event.getEventId());
             return;
         }
@@ -158,6 +164,7 @@ public class NotificationEventListener {
         // Note: MessageSentEvent doesn't have recipientId, notification would need to be sent to chat participants
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(event.getEventId())
+                .consumer(CONSUMER)
                 .eventType(event.getEventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
@@ -166,7 +173,7 @@ public class NotificationEventListener {
     @EventListener
     @Transactional
     public void onUserFollowed(UserFollowedEvent event) {
-        if (processedEventRepository.existsByEventId(event.getEventId())) {
+        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
             log.debug("Event {} already processed, skipping", event.getEventId());
             return;
         }
@@ -182,6 +189,7 @@ public class NotificationEventListener {
         sendNotification(event.getFollowedId(), notification);
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(event.getEventId())
+                .consumer(CONSUMER)
                 .eventType(event.getEventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());

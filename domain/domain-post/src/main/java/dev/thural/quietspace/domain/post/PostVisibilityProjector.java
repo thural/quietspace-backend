@@ -20,6 +20,8 @@ import java.time.OffsetDateTime;
 @RequiredArgsConstructor
 public class PostVisibilityProjector {
 
+    private static final String CONSUMER = "post-visibility";
+
     private final PostAuthorVisibilityRepository visibilityRepository;
     private final ViewerAuthorAccessRepository accessRepository;
     private final ProcessedEventRepository processedEventRepository;
@@ -77,7 +79,7 @@ public class PostVisibilityProjector {
     }
 
     private boolean alreadyProcessed(java.util.UUID eventId, String eventType) {
-        if (processedEventRepository.existsByEventId(eventId)) {
+        if (processedEventRepository.existsByEventIdAndConsumer(eventId, CONSUMER)) {
             log.debug("Event {} already processed, skipping", eventId);
             return true;
         }
@@ -87,6 +89,7 @@ public class PostVisibilityProjector {
     private void markProcessed(java.util.UUID eventId, String eventType) {
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(eventId)
+                .consumer(CONSUMER)
                 .eventType(eventType)
                 .processedAt(OffsetDateTime.now())
                 .build());

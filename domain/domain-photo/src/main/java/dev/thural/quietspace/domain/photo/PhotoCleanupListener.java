@@ -22,13 +22,15 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class PhotoCleanupListener {
 
+    private static final String CONSUMER = "photo-cleanup";
+
     private final PhotoRepository photoRepository;
     private final ProcessedEventRepository processedEventRepository;
 
     @EventListener
     @Transactional
     public void onUserDeleted(UserDeletedEvent event) {
-        if (processedEventRepository.existsByEventId(event.getEventId())) {
+        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
             log.debug("Event {} already processed, skipping", event.getEventId());
             return;
         }
@@ -36,6 +38,7 @@ public class PhotoCleanupListener {
         photoRepository.deleteByEntityId(event.getUserId());
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(event.getEventId())
+                .consumer(CONSUMER)
                 .eventType(event.getEventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());

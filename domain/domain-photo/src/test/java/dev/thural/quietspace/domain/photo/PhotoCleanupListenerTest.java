@@ -1,9 +1,11 @@
 package dev.thural.quietspace.domain.photo;
 
+import dev.thural.quietspace.core.eventing.ProcessedEvent;
 import dev.thural.quietspace.core.eventing.UserDeletedEvent;
 import dev.thural.quietspace.core.eventing.ProcessedEventRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -31,19 +33,21 @@ class PhotoCleanupListenerTest {
     void onUserDeleted_givenFreshEvent_shouldDeletePhotosAndMarkProcessed() {
         var userId = UUID.randomUUID();
         var event = new UserDeletedEvent(userId);
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(false);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
 
         listener.onUserDeleted(event);
 
         verify(photoRepository).deleteByEntityId(userId);
-        verify(processedEventRepository).save(any());
+        var captor = ArgumentCaptor.forClass(ProcessedEvent.class);
+        verify(processedEventRepository).save(captor.capture());
+        org.assertj.core.api.Assertions.assertThat(captor.getValue().getConsumer()).isEqualTo("photo-cleanup");
     }
 
     @Test
     void onUserDeleted_givenAlreadyProcessedEvent_shouldSkipDeletion() {
         var userId = UUID.randomUUID();
         var event = new UserDeletedEvent(userId);
-        when(processedEventRepository.existsByEventId(event.getEventId())).thenReturn(true);
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(true);
 
         listener.onUserDeleted(event);
 

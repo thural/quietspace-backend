@@ -13,9 +13,8 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "processed_events", indexes = {
-    @Index(name = "idx_processed_events_event_id", columnList = "eventId", unique = true)
-})
+@Table(name = "processed_events")
+@IdClass(ProcessedEventId.class)
 @Getter
 @Setter
 @SuperBuilder
@@ -25,8 +24,12 @@ public class ProcessedEvent {
 
     @Id
     @JdbcTypeCode(SqlTypes.CHAR)
-    @Column(name = "event_id", nullable = false, unique = true, columnDefinition = "varchar(36)")
+    @Column(name = "event_id", nullable = false, columnDefinition = "varchar(36)")
     private UUID eventId;
+
+    @Id
+    @Column(name = "consumer", nullable = false, length = 100)
+    private String consumer;
 
     @Column(name = "event_type", nullable = false, length = 255)
     private String eventType;
