@@ -169,6 +169,7 @@ class PostMapperTest {
         assertThat(result).isNotNull();
         assertThat(result.getTitle()).isEqualTo(postRequest.getTitle());
         assertThat(result.getText()).isEqualTo(postRequest.getText());
+        assertThat(result.getUser()).isEqualTo(loggedUser);
         assertThat(result.getAuthorId()).isEqualTo(loggedUser.getId());
         assertThat(result.getPoll()).isNotNull();
         assertThat(result.getPoll().getDueDate()).isEqualTo(postRequest.getPoll().getDueDate());
@@ -402,6 +403,7 @@ class PostMapperTest {
 
         // Then
         assertThat(result).isNotNull();
+        assertThat(result.getUser()).isEqualTo(loggedUser);
         assertThat(result.getAuthorId()).isEqualTo(loggedUser.getId());
         assertThat(result.getRepostId()).isEqualTo(repostRequest.getPostId().toString());
         assertThat(result.getRepostText()).isEqualTo(repostRequest.getText());

@@ -33,8 +33,10 @@ public class PostMapper {
     private final UserQueryPort userQueryPort;
 
     public Post postRequestToEntity(PostRequest postRequest) {
+        User loggedUser = getLoggedUser();
         Post post = Post.builder()
-                .authorId(getLoggedUser().getId())
+                .user(loggedUser)
+                .authorId(loggedUser.getId())
                 .title(postRequest.getTitle())
                 .text(postRequest.getText())
                 .build();
@@ -161,8 +163,10 @@ public class PostMapper {
     }
 
     public Post repostRequestToEntity(RepostRequest repost) {
+        User loggedUser = getLoggedUser();
         return Post.builder()
-                .authorId(getLoggedUser().getId())
+                .user(loggedUser)
+                .authorId(loggedUser.getId())
                 .repostId(repost.getPostId().toString())
                 .repostText(repost.getText())
                 .build();
