@@ -9,6 +9,7 @@
 ## 2. Metrics (naming is the contract)
 
 - Domain metrics: `domain.<module>.<op>.total` (Counter, `result=success|error`) + `domain.<module>.<op>.duration` (Timer); event/projector: `domain.event.processing.duration` + `domain.post.visibility.projector.duration` labeled `eventType=...`; visibility table gauges (`...table.size`). Register via `MeterRegistry` Counter/Timer-builder pattern; record inside the operation (increment only on completion path).
+- Custom operational metrics use `quietspace.<area>.<event>`: `quietspace.outbox.events` (Counter, tag `eventType=...`, incremented only after RabbitMQ publish succeeds; exposed as `quietspace_outbox_events_total`) tracks outbox domain-event throughput via `sum by (eventType) (rate(quietspace_outbox_events_total[5m]))`.
 - Standard JVM/HTTP/Hikari/RabbitMQ metrics are auto-configured — dashboard them, don't re-emit. Prometheus scrape at `/actuator/prometheus`; actuator exposure minimal (`health`, `metrics`, `prometheus`); health details `when-authorized`.
 
 ## 3. Health

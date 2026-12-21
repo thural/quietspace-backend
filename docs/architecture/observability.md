@@ -40,6 +40,7 @@ implementation("io.zipkin.reporter2:zipkin-reporter-brave")
 | `domain.message.send.duration` | Timer | Message send latency | - |
 | `domain.notification.created` | Counter | Notifications created | type=FOLLOW_REQUEST\|POST_REACTION\|... |
 | `domain.outbox.publish.duration` | Timer | Outbox poller publish latency | - |
+| `quietspace.outbox.events` | Counter | Domain events successfully published from the transactional outbox (Prometheus: `quietspace_outbox_events_total`) | eventType=UserRegistered\|UserFollowed\|UserUnfollowed\|UserPrivacyChanged\|PostCreated\|CommentCreated\|ReactionAdded\|MessageSent\|... |
 | `domain.event.processing.duration` | Timer | Event consumer processing time | eventType=UserRegistered\|UserFollowed\|UserUnfollowed\|UserPrivacyChanged\|PostCreated\|CommentCreated\|ReactionAdded\|MessageSent |
 | `domain.post.visibility.projector.duration` | Timer | PostVisibilityProjector event handling latency | eventType=UserRegistered\|UserPrivacyChanged\|UserFollowed\|UserUnfollowed |
 | `domain.post.visibility.table.size` | Gauge | Rows in post_author_visibility table | - |
@@ -203,6 +204,12 @@ The dev stack (`docker compose -f docker-compose-dev.yml up -d`) runs Grafana at
 | JVM Heap Used | `sum(jvm_memory_used_bytes{application="quietspace-backend", area="heap"})` | bytes |
 | CPU Usage | `process_cpu_usage{application="quietspace-backend"}` | percentunit |
 | HTTP p95 Latency | `histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application="quietspace-backend", uri!~".*/actuator/.*"}[5m])))` | seconds |
+
+Outbox domain event throughput (from the custom Micrometer counter, exposed as `quietspace_outbox_events_total`) can be charted alongside them:
+
+| Panel | Prometheus query | Unit |
+|-------|------------------|------|
+| Outbox Event Throughput | `sum by (eventType) (rate(quietspace_outbox_events_total[5m]))` | events/s |
 
 Provisioning files tracked in git:
 

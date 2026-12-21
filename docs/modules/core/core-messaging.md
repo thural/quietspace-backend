@@ -14,6 +14,10 @@ Real-time + async messaging backbone:
 
 - RabbitMQ topology (`RabbitMQConfig`): `email.exchange/queue/binding` + DLX/DLQ,
   `domain.events` exchange/queue, `JacksonJsonMessageConverter`, `RabbitTemplate`.
+- Outbox relay metrics: `OutboxEventPublisher` increments the
+  `quietspace.outbox.events` Micrometer Counter (tag `eventType=...`) after each
+  successful RabbitMQ publish; Prometheus exposes it as
+  `quietspace_outbox_events_total` for throughput dashboards.
 - Full STOMP-over-WebSocket stack (`config/WebSocketConfig`,
   `@EnableWebSocketMessageBroker`): broker prefixes (`/user`, `/public`, `/private`),
   app prefix `/app`, SockJS endpoints `/ws`, `/ws/raw`, JWT CONNECT interceptor,
