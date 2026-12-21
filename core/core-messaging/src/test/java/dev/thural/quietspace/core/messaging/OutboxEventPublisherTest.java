@@ -18,8 +18,10 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @ExtendWith(MockitoExtension.class)
 class OutboxEventPublisherTest {
@@ -76,6 +78,22 @@ class OutboxEventPublisherTest {
         verify(rabbitTemplate).send(eq("domain.events"), eq("domain.user.registered"), messageCaptor.capture());
         Message message = messageCaptor.getValue();
         assertThat(StandardCharsets.UTF_8.decode(ByteBuffer.wrap(message.getBody())).toString()).isEqualTo(payload);
+    }
+
+    @Test
+    void publish_rejectsEventWithoutId() {
+        var outboxEvent = OutboxEvent.builder()
+                .aggregateType("User")
+                .aggregateId(UUID.randomUUID())
+                .eventType("UserRegistered")
+                .payload("{}")
+                .createdAt(OffsetDateTime.now())
+                .build();
+
+        assertThatThrownBy(() -> publisher.publish(outboxEvent))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessage("Outbox event id is required before publishing");
+        verifyNoInteractions(rabbitTemplate);
     }
 
     @Test

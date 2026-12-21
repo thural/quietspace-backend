@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Objects;
 
 /**
  * Publishes persisted outbox rows to the {@code domain.events} topic exchange.
@@ -32,7 +33,8 @@ public class OutboxEventPublisher {
 
     public void publish(OutboxEvent outboxEvent) {
         String routingKey = routingKey(outboxEvent);
-        String messageId = outboxEvent.getId() == null ? null : outboxEvent.getId().toString();
+        String messageId = Objects.requireNonNull(outboxEvent.getId(),
+                "Outbox event id is required before publishing").toString();
         String payload = normalizePayload(outboxEvent.getPayload());
         Message message = MessageBuilder
                 .withBody(payload.getBytes(StandardCharsets.UTF_8))
