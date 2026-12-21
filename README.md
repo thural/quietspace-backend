@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-QuietSpace is a privacy-focused social media platform built as a **Modular Monolith** using Spring Boot 4, Java 25, and Domain-Driven Design (DDD) with Hexagonal Architecture principles. The architecture enforces strict module boundaries, consumer-owned ports, and event-driven communication — enabling both operational simplicity and future microservice extraction readiness.
+QuietSpace is a privacy-focused social media platform built as a **Modular Monolith** using Spring Boot 4.1.0, Java 21, and Domain-Driven Design (DDD) with Hexagonal Architecture principles. The architecture enforces strict module boundaries, consumer-owned ports, and event-driven communication — enabling both operational simplicity and future microservice extraction readiness.
 
 ## Architecture
 
@@ -43,7 +43,7 @@ quietspace-backend/
     └── domain-modules/domain-module-contracts.md
 ```
 
-### Dependency Rules (Enforced)
+## Dependency Rules (Enforced)
 
 | Direction | Allowed | Enforcement |
 |-----------|---------|-------------|
@@ -90,7 +90,7 @@ quietspace-backend/
 | Category | Technology |
 |----------|------------|
 | **Framework** | Spring Boot 4.1.0 |
-| **Language** | Java 25 |
+| **Language** | Java 21 |
 | **Build** | Gradle 9.8.0 (Kotlin DSL, convention plugins) |
 | **Security** | Spring Security 7, JJWT 0.13.0 |
 | **Database** | MySQL 8, JPA/Hibernate 7.4, Flyway |
@@ -108,7 +108,7 @@ Consumer defines the interface; provider implements it.
 
 ```
 domain-notification (consumer)          domain-post (provider)
-├── NotificationPostPort  ◄────── implements ────►  PostNotificationAdapter
+├ NotificationPostPort  ◄────── implements ────►  PostNotificationAdapter
 ```
 
 ### Domain Events (Asynchronous)
@@ -122,14 +122,16 @@ All events in `core-shared`, published via **Transactional Outbox** → RabbitMQ
 | `ReactionAddedEvent` | domain-reaction | domain-notification |
 | `MessageSentEvent` | domain-message | domain-notification, domain-chat |
 | `UserFollowedEvent` | domain-user | domain-notification, domain-post (projector) |
+| `UserPrivacyChangedEvent` | domain-user | domain-notification |
+| `UserDeletedEvent` | domain-user | domain-notification |
 
 ## Getting Started
 
 ### Prerequisites
-- Java 25+
-- Gradle 9.x (wrapper included)
-- MySQL 8+
-- Docker (for RabbitMQ, MySQL)
+- Java 21 (Temurin)
+- Gradle 9.8.0 (use the included wrapper `./gradlew`)
+- Docker + Docker Compose
+- `.env` file at project root (see below)
 
 ### Quick Setup
 
@@ -140,32 +142,73 @@ cd quietspace-backend
 
 # 2. Configure environment
 cp .env.example .env  # Edit with your values
+# OR: copy the committed .env and adjust passwords/keys
 
-# 3. Start infrastructure
-docker compose -f infrastructure/docker/docker-compose.yml up -d
+# 3. Start infrastructure containers (RabbitMQ + Mailpit)
+docker compose -f docker-compose-dev.yml up -d --build
 
-# 4. Build and run
-./gradlew build
+# 4. Export environment variables
+set -a && . ./.env && set +a
+
+# 5. Build and run the application
 ./gradlew :app:quietspace-app:bootRun
+```
+
+Expected output ends with:
+```
+Tomcat started on port 8080 (http) with context path '/'
+Started QuietspaceApplication in ... seconds
+```
+
+The app will be available at `http://localhost:8080`.
+
+### Verify the application is up
+
+```bash
+curl -sS http://localhost:8080/actuator/health
+# Expected: {"status":"UP",...}
+```
+
+Additional checks:
+- `http://localhost:15672` — RabbitMQ management UI (guest / guest)
+- `http://localhost:8025` — Mailpit web UI to view sent messages
+- `http://localhost:8080/h2-console` — H2 console (dev profile only)
+
+### Stop
+
+Stop the application with `Ctrl+C` (in the Gradle terminal), then stop/remove the containers:
+```bash
+docker compose -f docker-compose-dev.yml stop
+# optional cleanup:
+docker compose -f docker-compose-dev.yml rm
 ```
 
 ### Environment Variables (.env)
 
-```bash
-ACTIVE_PROFILE=dev
-DB_PORT_NUMBER=3306
-SERVER_PORT_NUMBER=8080
-JWT_SECRET=your-256-bit-secret-key
-JWT_EXPIRATION=86400000
-JWT_EXPIRATION_REFRESH=604800000
-RABBITMQ_HOST=localhost
-RABBITMQ_PORT=5672
-```
+All variables live in the project root `.env` file. The committed `.env` already contains sensible defaults for dev mode, but you may need to adjust them:
 
-## API Documentation
+| Variable | Purpose | Default (dev) |
+|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | Active Spring profile | `dev` |
+| `SERVER_PORT_NUMBER` | Host port the backend publishes on | `8080` |
+| `ADMIN_PASSWORD` | Password for the seeded admin account | `changeme` |
+| `JWT_SECRET_KEY` | HMAC secret for signing JWTs | (set in .env, base64-encoded) |
+| `ACTIVATION_URL` | URL embedded in account-activation emails | `http://localhost:3000/activate` |
+| `MAILDEV_HOST` | SMTP host | `mailpit` |
+| `MAILDEV_PORT` | SMTP port | `1025` |
+| `DB_USER_USERNAME` | MySQL application user | `quietspace_user` |
+| `DB_USER_PASSWORD` | MySQL application user password | `changeme` |
+| `DB_HOST_NAME` | Database host | `localhost` |
+| `DB_NAME` | Database/schema name | `quietspace` |
+| `FRONTEND_HOST` | Frontend host for CORS/link building | `localhost` |
+| `FRONTEND_PORT` | Frontend port | `3000` |
 
-| Interface | UI | Spec |
-|-----------|-----|------|
+> **IntelliJ warning fix** — if IntelliJ reports that Kotlin 2.0.21 does not support JDK 25, run `./gradlew wrapper --gradle-version 9.8.0` (updates wrapper to Kotlin 2.4.10) and reload the project (`File → Reload All Gradle Projects`).
+
+### API Documentation
+
+| Interface | UI | Raw JSON |
+|-----------|-----|----------|
 | **REST (OpenAPI 3)** | `http://localhost:8080/swagger-ui.html` | `http://localhost:8080/v3/api-docs` |
 | **WebSocket/STOMP (AsyncAPI)** | `http://localhost:8080/springwolf/asyncapi-ui.html` | `http://localhost:8080/springwolf/docs` |
 
@@ -198,8 +241,7 @@ RABBITMQ_PORT=5672
 ```
 
 ### Adding a New Domain Module
-
-See [`docs/guides/migration/adding-domain-module.md`](docs/guides/migration/adding-domain-module.md) for the complete checklist.
+See `docs/guides/migration/adding-domain-module.md` for the complete checklist.
 
 ## Documentation
 
@@ -210,13 +252,17 @@ See [`docs/guides/migration/adding-domain-module.md`](docs/guides/migration/addi
 | `docs/architecture/modular-architecture-overview.md` | High-level architecture overview |
 | `docs/architecture/core-modules/core-module-apis.md` | Core module public APIs and SPIs |
 | `docs/architecture/domain-modules/domain-module-contracts.md` | Domain module contracts, ports, events, migrations |
+| `docs/guides/usage/usage-guide.md` | Local development startup steps (Option A / Option B) |
+| `docs/guides/usage/configuration.md` | Configuration file overview and sync points |
+| `docs/architecture/observability.md` | Metrics, health indicators, Grafana dashboards, Prometheus alerting rules |
+| `docs/rules/system-rules/06-observability-api.md` | Tracing, metric naming, health, alerts |
 
 ## Contributing
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/xyz`)
 3. Ensure all quality gates pass: `./gradlew check test`
-4. Commit changes with conventional messages
+4. Commit changes with conventional messages (no emojis)
 5. Push and create a pull request
 
 ## License
