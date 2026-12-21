@@ -91,7 +91,7 @@ quietspace-backend/
 |----------|------------|
 | **Framework** | Spring Boot 4.1.0 |
 | **Language** | Java 25 |
-| **Build** | Gradle 9.6.1 (Kotlin DSL, convention plugins) |
+| **Build** | Gradle 9.8.0 (Kotlin DSL, convention plugins) |
 | **Security** | Spring Security 7, JJWT 0.13.0 |
 | **Database** | MySQL 8, JPA/Hibernate 7.4, Flyway |
 | **Messaging** | RabbitMQ, STOMP/WebSocket |

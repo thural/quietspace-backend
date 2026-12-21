@@ -11,7 +11,7 @@
 
 | Concern | Choice |
 |---------|--------|
-| Language / toolchain | Java 21 build target (JDK 25 runtime via toolchain), Gradle 8.14 (`gradle/wrapper/gradle-wrapper.properties`), Kotlin DSL |
+| Language / toolchain | Java 21 build target (JDK 25 runtime via toolchain), Gradle 9.8.0 (`gradle/wrapper/gradle-wrapper.properties`), Kotlin DSL |
 | Framework | Spring Boot 4.1.0, Spring Data JPA (Hibernate), Spring Security, Spring WebSocket (STOMP), Spring AMQP |
 | Concurrency | Virtual threads enabled (`spring.threads.virtual.enabled=true` in app `application.yml`) |
 | Database / migrations | MySQL 8 (production), Flyway (`spring-boot-starter-flyway` + `flyway-mysql` in app), H2 (embedded, test slices only) |

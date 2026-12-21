@@ -5,7 +5,7 @@
 ## 1. Stack (do not drift without an ADR)
 
 - Java 21 target / JDK 25 runtime (Gradle toolchain), Spring Boot 4.1.0, Spring Data JPA/Hibernate, Spring Security, Spring WebSocket (STOMP), Spring AMQP, MySQL 8 prod, RabbitMQ, OpenAPI/springdoc (`core-web`), SpringWolf STOMP docs (`core-messaging`, docket YAML in app config).
-- Build: Gradle 8.14+ wrapper, Kotlin DSL, `buildSrc` conventions; CI JDK 25 (Temurin/Corretto per workflow); Docker runtime `eclipse-temurin:25-jre-alpine`, `linux/amd64`.
+- Build: Gradle 9.8+ wrapper, Kotlin DSL, `buildSrc` conventions; CI JDK 25 (Temurin/Corretto per workflow); Docker runtime `eclipse-temurin:25-jre-alpine`, `linux/amd64`.
 
 ## 2. Virtual threads (ADR 002)
 
