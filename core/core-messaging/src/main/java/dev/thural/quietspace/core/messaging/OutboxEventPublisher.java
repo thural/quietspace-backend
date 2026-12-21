@@ -20,7 +20,7 @@ import java.util.Objects;
  * Publishes persisted outbox rows to the {@code domain.events} topic exchange.
  *
  * <p>The stored JSON payload is sent as-is as a raw AMQP message so that the
- * configured {@code Jackson2JsonMessageConverter} does not encode it a second
+ * configured {@code JacksonJsonMessageConverter} does not encode it a second
  * time.</p>
  */
 @Slf4j

@@ -13,7 +13,7 @@
 Real-time + async messaging backbone:
 
 - RabbitMQ topology (`RabbitMQConfig`): `email.exchange/queue/binding` + DLX/DLQ,
-  `domain.events` exchange/queue, `Jackson2JsonMessageConverter`, `RabbitTemplate`.
+  `domain.events` exchange/queue, `JacksonJsonMessageConverter`, `RabbitTemplate`.
 - Full STOMP-over-WebSocket stack (`config/WebSocketConfig`,
   `@EnableWebSocketMessageBroker`): broker prefixes (`/user`, `/public`, `/private`),
   app prefix `/app`, SockJS endpoints `/ws`, `/ws/raw`, JWT CONNECT interceptor,
