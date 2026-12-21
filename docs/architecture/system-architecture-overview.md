@@ -65,7 +65,7 @@ Critical edges for redesign discussions:
 
 ### 2.3 App module
 
-`app/quietspace-app` = `QuietspaceApplication` (`dev.thural.quietspace` package, file lives under `.../quietspace/app/`), `application.yml`, Flyway migrations, and **all integration tests** (14 FlowITs, `UserServiceIT`, security-posture tests, `FlywayMigrationIT`, `QuietspaceApplicationIT`). It is the only module that can host full-context `@SpringBootTest`s.
+`app/quietspace-app` = `QuietspaceApplication` (`dev.thural.quietspace` package at `.../quietspace/QuietspaceApplication.java`), `application.yml`, Flyway migrations, and **all integration tests** (14 FlowITs, `UserServiceIT`, security-posture tests, `FlywayMigrationIT`, `QuietspaceApplicationIT`). It is the only module that can host full-context `@SpringBootTest`s.
 
 ---
 
