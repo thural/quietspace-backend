@@ -4,6 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.eventing.OutboxEvent;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Message;
@@ -28,8 +30,11 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class OutboxEventPublisher {
 
+    static final String OUTBOX_EVENTS_METRIC = "quietspace.outbox.events";
+
     private final RabbitTemplate rabbitTemplate;
     private final ObjectMapper objectMapper;
+    private final MeterRegistry meterRegistry;
 
     public void publish(OutboxEvent outboxEvent) {
         String routingKey = routingKey(outboxEvent);
@@ -44,6 +49,11 @@ public class OutboxEventPublisher {
                 .build();
 
         rabbitTemplate.send(RabbitMQConfig.DOMAIN_EVENTS_EXCHANGE, routingKey, message);
+        Counter.builder(OUTBOX_EVENTS_METRIC)
+                .description("Domain events published from the transactional outbox")
+                .tag("eventType", outboxEvent.getEventType())
+                .register(meterRegistry)
+                .increment();
         log.debug("Published outbox event {} to exchange {} with routing key {}",
                 outboxEvent.getId(), RabbitMQConfig.DOMAIN_EVENTS_EXCHANGE, routingKey);
     }

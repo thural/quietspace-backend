@@ -2,6 +2,7 @@ package dev.thural.quietspace.core.messaging;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.eventing.OutboxEvent;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,11 +30,13 @@ class OutboxEventPublisherTest {
     @Mock
     private RabbitTemplate rabbitTemplate;
 
+    private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
+
     private OutboxEventPublisher publisher;
 
     @BeforeEach
     void setUp() {
-        publisher = new OutboxEventPublisher(rabbitTemplate, new ObjectMapper());
+        publisher = new OutboxEventPublisher(rabbitTemplate, new ObjectMapper(), meterRegistry);
     }
 
     @Test
@@ -81,6 +84,22 @@ class OutboxEventPublisherTest {
     }
 
     @Test
+    void publish_incrementsOutboxEventsCounterTaggedByEventType() {
+        publisher.publish(event("User", "UserRegistered"));
+        publisher.publish(event("User", "UserRegistered"));
+        publisher.publish(event("Post", "PostCreated"));
+
+        assertThat(meterRegistry.get(OutboxEventPublisher.OUTBOX_EVENTS_METRIC)
+                .tag("eventType", "UserRegistered")
+                .counter()
+                .count()).isEqualTo(2.0);
+        assertThat(meterRegistry.get(OutboxEventPublisher.OUTBOX_EVENTS_METRIC)
+                .tag("eventType", "PostCreated")
+                .counter()
+                .count()).isEqualTo(1.0);
+    }
+
+    @Test
     void publish_rejectsEventWithoutId() {
         var outboxEvent = OutboxEvent.builder()
                 .aggregateType("User")
@@ -94,6 +113,7 @@ class OutboxEventPublisherTest {
                 .isInstanceOf(NullPointerException.class)
                 .hasMessage("Outbox event id is required before publishing");
         verifyNoInteractions(rabbitTemplate);
+        assertThat(meterRegistry.find(OutboxEventPublisher.OUTBOX_EVENTS_METRIC).counter()).isNull();
     }
 
     @Test
