@@ -21,86 +21,64 @@ QuietSpace uses a layered configuration system with `.env` as the single source 
                     │ (env variables) │
                     └────────┬────────┘
                              │
-               ┌──────────────┴──────────────┐
-               ▼                             ▼
-     ┌─────────────────┐           ┌─────────────────┐
-     │ application.yml │           │ application.yml │
-     │   (base config) │           │   (base config) │
-     └────────┬────────┘           └────────┬────────┘
+                ┌──────────────┴──────────────┐
+                ▼                             ▼
+      ┌─────────────────┐           ┌─────────────────┐
+      │ application.yml │           │ application.yml │
+      │   (base config) │           │   (base config) │
+      └────────┬────────┘           └────────┬────────┘
               │                             │
               ▼                             ▼
-     ┌─────────────────┐           ┌─────────────────┐
-     │ application-    │           │ application-    │
-     │   dev.yml       │           │   prod.yml      │
-     └─────────────────┘           └─────────────────┘
+      ┌─────────────────┐           ┌─────────────────┐
+      │ application-    │           │ application-    │
+      │   dev.yml       │           │   prod.yml      │
+      └─────────────────┘           └─────────────────┘
               │                             │
               ▼                             ▼
-     ┌─────────────────┐           ┌─────────────────┐
-     │  Local Dev      │           │  Docker/Prod    │
-     │  (localhost)    │           │  (service names)│
-     └─────────────────┘           └─────────────────┘
+      ┌─────────────────┐           ┌─────────────────┐
+      │ Local Dev       │           │ Docker/Prod     │
+      │ (localhost)     │           │ (service names) │
+      └─────────────────┘           └─────────────────┘
 ```
 
-## Environment Variables (.env)
+## Environment Variables (`.env`)
 
-### Setup
+All variables live in the project root `.env` file. The committed `.env` already contains sensible defaults for both dev and prod modes.
 
-```bash
-cp .env.example .env   # create from template
-# edit .env with your values
-```
+### Variables consumed by the Spring Boot application
 
-**Mode switching:** Edit `SPRING_PROFILES_ACTIVE` in `.env` to toggle between `dev` and `prod`. The dev profile hardcodes most hostnames/port values in `application-dev.yml`, so only a few `.env` values are read in dev mode.
+| Variable | Used in | Purpose | Required? |
+|---|---|---|---|
+| `SPRING_PROFILES_ACTIVE` | `application.yml` | Active Spring profile. Use `dev`. Defaults to `dev` if unset. | Recommended |
+| `SERVER_PORT_NUMBER` | host port mapping (compose) | Host port the backend is published on (container always listens on `8080`). | Optional |
+| `ADMIN_PASSWORD` | `application.yml` (`spring.custom.admin-password`) | Password for the seeded admin account. | **Required** |
+| `JWT_SECRET_KEY` | `application.yml` (`security.jwt.secret-key`) | HMAC secret for signing JWTs. | **Required** |
+| `ACTIVATION_URL` | `application.yml` (`mailing.frontend.activation-url`) | URL embedded in account-activation emails. | Required for email activation |
+| `MAILDEV_HOST` | `application.yml` (`spring.mail.host`) | SMTP host. **Must be set** — startup fails if missing. | **Required** |
+| `MAILDEV_PORT` | `application.yml` (`spring.mail.port`) | SMTP port. | Required |
+| `DB_HOST_NAME` | `application-dev.yml` (JDBC URL) | Database host. Defaults to `localhost`. | Optional |
+| `DB_NAME` | `application-dev.yml` (JDBC URL) | Database/schema name. Defaults to `quietspace`. | Optional (compose needs it) |
+| `DB_USER_USERNAME` | `application-dev.yml` (datasource) | MySQL application user. No default. | **Required** |
+| `DB_USER_PASSWORD` | `application-dev.yml` (datasource) | MySQL application user password. No default. | **Required** |
+| `FRONTEND_HOST` | `application-dev.yml` (`application.urls.frontend`) | Frontend host for CORS/link building. Defaults to `localhost`. | Optional |
+| `FRONTEND_PORT` | `application-dev.yml` (`application.urls.frontend`) | Frontend port. Defaults to `3000`. | Optional |
 
-| `.env` variable | Read in dev mode? | Read in prod mode? |
+### Variables consumed by the Docker / MySQL infrastructure
+
+| Variable | Used in | Purpose |
 |---|---|---|
-| `ADMIN_PASSWORD` | Yes | Yes |
-| `JWT_SECRET_KEY` | Yes | Yes |
-| `DB_USER_USERNAME` | Yes | Yes |
-| `DB_USER_PASSWORD` | Yes | Yes |
-| `SPRING_PROFILES_ACTIVE` | Yes | Yes |
-| All other variables | No (overridden by dev profile) | Yes |
+| `DB_ROOT_PASSWORD` | `docker-compose-dev.yml` → `MYSQL_ROOT_PASSWORD` | MySQL root password (container init). |
+| `DB_NAME` | `docker-compose-dev.yml` → `MYSQL_DATABASE` | Database created on first start. |
+| `DB_USER_USERNAME` | `docker-compose-dev.yml` → `MYSQL_USER` | MySQL non-root user created on first start. |
+| `DB_USER_PASSWORD` | `docker-compose-dev.yml` → `MYSQL_PASSWORD` | Password for that user. |
+| `MAILDEV_PORT` | `docker-compose-dev.yml` | Host port mapped to Mailpit SMTP (`1025`). |
+| `SERVER_PORT_NUMBER` | `docker-compose-dev.yml` | Host port mapped to the backend container's `8080`. |
 
-### Database Configuration
-
-| Variable | Description | Dev Value | Prod Value | Sync Required |
-|---|---|---|---|---|
-| `DB_ROOT_PASSWORD` | MySQL root password | `rootpassword` | `rootpassword` | Must match `MYSQL_ROOT_PASSWORD` in docker-compose.yaml |
-| `DB_NAME` | Database name | `quietspace` | `quietspace` | Must match `MYSQL_DATABASE` in docker-compose.yaml |
-| `DB_USER_USERNAME` | Database username | `quietspace_user` | `quietspace_user` | Must match `MYSQL_USER` in docker-compose.yaml |
-| `DB_USER_PASSWORD` | Database password | `userpassword` | `userpassword` | Must match `MYSQL_PASSWORD` in docker-compose.yaml |
-| `DB_PORT_NUMBER` | MySQL port | `3306` | `3306` | Must match docker-compose.yaml port mapping |
-| `DB_HOST_NAME` | MySQL hostname | `localhost` | `quietspace-monolith-db` | Must match docker service name in prod |
-
-**Important:** `DB_HOST_NAME` is hardcoded to `localhost` in `application-dev.yml` and read from `.env` in `application-prod.yml`. Do NOT change `DB_HOST_NAME` in `.env` without updating docker-compose.yaml.
-
-### Spring Application Configuration
-
-| Variable | Description | Dev Value | Prod Value | Sync Required |
-|---|---|---|---|---|
-| `SPRING_PROFILES_ACTIVE` | Active Spring profile | `dev` | `prod` | Must match the profile you want to use |
-| `ADMIN_PASSWORD` | Admin user password | `admin123` | `admin123` | Must be set in `.env` |
-| `JWT_SECRET_KEY` | JWT signing key | (set in .env) | (set in .env) | Must be a valid base64-encoded key |
-| `ACTIVATION_URL` | Account activation URL | `http://localhost:3000/activate` | `http://localhost:3000/activate` | Must match frontend URL |
-| `SERVER_PORT_NUMBER` | Application port | `8080` | `8080` | Must match docker-compose.yaml port mapping |
-
-### Frontend Configuration
-
-| Variable | Description | Dev Value | Prod Value | Sync Required |
-|---|---|---|---|---|
-| `FRONTEND_HOST` | Frontend hostname | `localhost` | `localhost` | Used for generating URLs |
-| `FRONTEND_PORT` | Frontend port | `3000` | `3000` | Used for generating URLs |
-
-### MailDev Configuration
-
-| Variable | Description | Dev Value | Prod Value | Sync Required |
-|---|---|---|---|---|
-| `MAILDEV_HOST` | Mail server hostname | `localhost` | `mailpit` | Must match docker service name in prod |
-| `MAILDEV_PORT` | Mail server port | `1025` | `1025` | Must match docker-compose.yaml port mapping |
+> The `application-prod.yml`, `application-k8s.yml`, and frontend/k8s profiles reference additional variables (`DB_URL`, `MYSQL_USER`, `MYSQL_PASSWORD`, `FRONTEND_URL`, `BACKEND_PORT`) that are **not** needed for dev mode. They are only used by production/k8s manifests.
 
 ## Profile-Specific Configuration
 
-### Development Profile (application-dev.yml)
+### Development Profile (`application-dev.yml`)
 
 | Setting | Value | Purpose |
 |---|---|---|
@@ -113,7 +91,7 @@ cp .env.example .env   # create from template
 | `devtools.livereload` | `true` | Enable live reload |
 | `logging.level.root` | `INFO` | Logging level |
 
-### Production Profile (application-prod.yml)
+### Production Profile (`application-prod.yml`)
 
 | Setting | Value | Purpose |
 |---|---|---|
@@ -136,8 +114,8 @@ These values MUST be kept in sync across files to avoid connection failures:
 |---|---|---|
 | `.env` | `DB_USER_USERNAME` | `DB_USER_USERNAME` in `.env` |
 | `.env` | `DB_USER_PASSWORD` | `DB_USER_PASSWORD` in `.env` |
-| `docker-compose.yaml` | `MYSQL_USER` | `DB_USER_USERNAME` in `.env` |
-| `docker-compose.yaml` | `MYSQL_PASSWORD` | `DB_USER_PASSWORD` in `.env` |
+| `docker-compose-dev.yml` | `MYSQL_USER` | `DB_USER_USERNAME` in `.env` |
+| `docker-compose-dev.yml` | `MYSQL_PASSWORD` | `DB_USER_PASSWORD` in `.env` |
 | `application-dev.yml` | `datasource.username` | `DB_USER_USERNAME` in `.env` |
 | `application-dev.yml` | `datasource.password` | `DB_USER_PASSWORD` in `.env` |
 | `application-prod.yml` | `datasource.username` | `DB_USER_USERNAME` in `.env` |
@@ -168,65 +146,56 @@ These values MUST be kept in sync across files to avoid connection failures:
 | `.env` | `MAILDEV_PORT` | `1025` in docker-compose.yaml |
 | `.env` | `FRONTEND_PORT` | `3000` (used in application.yml) |
 
+#### 5. Observability (Actuator + Prometheus + Grafana)
+
+| Location | Variable | Must Match / Purpose |
+|---|---|---|
+| `application.yml` | `management.endpoints.web.exposure.include` | Must include `health,metrics,prometheus` (default in dev) |
+| `application.yml` | `management.endpoint.health.show-details` | Set to `when-authorized` in prod; `always` in dev |
+| `.env` | `ACTIVATION_URL` | Must match frontend URL (`http://localhost:3000/activate` default) |
+| `docker-compose-dev.yml` | Prometheus `scrape_configs.targets` | Must reference `host.docker.internal:8080` for host-mode dev |
+| `docker-compose-dev.yml` | Grafana dashboards | Must have `host.docker.internal` access for dev profiling |
+
+**Important:** The Observability stack (Actuator, Prometheus, Grafana) is documented in detail in `docs/architecture/observability.md` and the rulebook `docs/rules/system-rules/06-observability-api.md`. This section only captures the configuration sync points; consult those files for dashboard definitions, alerting rules, and metric naming conventions.
+
 ### Common Configuration Errors
 
-#### Error: Communications link failure
+#### Error: `Could not resolve placeholder 'MAILDEV_HOST'`
 
-**Cause:** `DB_HOST_NAME` in `.env` doesn't match the Docker service name.
-
-**Fix:**
-```bash
-# In .env, ensure:
-DB_HOST_NAME=quietspace-monolith-db
-
-# In application-dev.yml, ensure:
-url: jdbc:mysql://localhost:3306/quietspace
-```
-
-#### Error: Authentication failed for user
-
-**Cause:** Database credentials in `.env` don't match what MySQL was initialized with.
+**Cause:** You ran the app via Gradle without exporting `.env`. Use `set -a && . ./.env && set +a` first (see Usage Guide, Option A, step 3).
 
 **Fix:**
 ```bash
-# Ensure these match in .env:
-DB_USER_USERNAME=quietspace_user
-DB_USER_PASSWORD=userpassword
-
-# If MySQL was already initialized, reset:
-docker volume rm quietspace_monolith_data
-docker compose -f docker-compose.yaml up -d
+set -a && . ./.env && set +a
+./gradlew bootRun
 ```
 
-#### Error: Mail server connection refused
+#### Error: `Prometheus cannot scrape /actuator/prometheus`
 
-**Cause:** `MAILDEV_HOST` in `.env` doesn't match the Docker service name.
+**Cause:** Actuator endpoints are not exposed, or the profile is wrong.
 
 **Fix:**
 ```bash
-# In .env, ensure:
-MAILDEV_HOST=mailpit
+# Ensure .env has:
+SPRING_PROFILES_ACTIVE=dev
 
-# For local dev (not in Docker), use:
-MAILDEV_HOST=localhost
+# And application.yml exposes the endpoint:
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
 ```
 
-#### Error: Port already in use
+#### Error: `HighErrorRate` alert firing in dev
 
-**Cause:** Port in `.env` conflicts with another service.
+**Cause:** Dev profile has 100% trace sampling; metric counts are higher than prod.
 
-**Fix:**
-```bash
-# Check what's using the port:
-lsof -i :3306
-
-# Change port in .env:
-DB_PORT_NUMBER=3307
-```
+**Fix:** Adjust `management.tracing.sampling.probability` in `application-dev.yml` if needed (default `1.0` is dev-appropriate).
 
 ## Docker Compose Configuration
 
-The project uses `docker-compose-dev.yml` at the project root for local development (RabbitMQ, Mailpit). A full production stack is defined in `docker-compose.yaml` (to be created for production deployments).
+The project uses `docker-compose-dev.yml` at the project root for local development (RabbitMQ, Mailpit, Prometheus, Grafana). A full production stack is defined in `docker-compose.yaml` (to be created for production deployments).
 
 ### Service Dependencies
 
@@ -237,7 +206,9 @@ quietspace-monolith-db (MySQL)
 quietspace-monolith (Spring Boot)
         │
         ├──▶ quietspace-frontend
-        └──▶ mail-dev
+        ├──▶ mail-dev
+        ├──▶ prometheus
+        └──▶ grafana
 ```
 
 ### Health Checks
@@ -246,6 +217,8 @@ quietspace-monolith (Spring Boot)
 |---|---|---|---|---|
 | `quietspace-monolith-db` | `mysqladmin ping` | 5s | 5s | 10 |
 | `quietspace-monolith` | `wget /actuator/health` | 10s | 5s | 5 |
+| `quietspace-prometheus` | `wget http://localhost:9090/-/healthy` | 15s | 5s | 3 |
+| `quietspace-grafana` | `curl http://localhost:3001/api/health` | 15s | 5s | 3 |
 
 ### Environment File Paths
 
@@ -253,7 +226,8 @@ quietspace-monolith (Spring Boot)
 |---|---|---|
 | `quietspace-monolith-db` | `../../.env` | Project root `.env` |
 | `quietspace-monolith` | `../../.env` | Project root `.env` |
-| `quietspace-frontend` | `../../.env` | Project root `.env` |
+| `quietspace-prometheus` | `./prometheus.yml` | `prometheus.yml` at project root |
+| `quietspace-grafana` | `./monitoring/grafana/provisioning` | Grafana provisioning dir |
 
 ## Running with Different Profiles
 
@@ -296,3 +270,13 @@ DB_HOST_NAME=my-custom-db docker compose -f docker-compose.yaml up -d
 - Rotate `JWT_SECRET_KEY` periodically
 - Use a secrets manager for production deployments
 - K8s secrets should NOT be committed to the repository
+- Actuator endpoints should be exposure-limited: `health, metrics, prometheus` only; never `info` or `trace` in prod
+
+---
+
+## Further Reading
+
+- **Observability setup**: `docs/architecture/observability.md` — metrics, health indicators, Grafana dashboards, Prometheus alerting rules.
+- **API contracts**: `docs/rules/system-rules/06-observability-api.md` — tracing, metric naming, health, alerts.
+- **Usage guide**: `docs/guides/usage/usage-guide.md` — local development startup steps (Option A / Option B).
+- **Module APIs**: `docs/architecture/core-modules/core-module-apis.md` — per-module metric registration pattern.
