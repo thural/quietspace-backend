@@ -144,7 +144,7 @@ cd quietspace-backend
 cp .env.example .env  # Edit with your values
 # OR: copy the committed .env and adjust passwords/keys
 
-# 3. Start infrastructure containers (RabbitMQ + Mailpit)
+# 3. Start infrastructure containers (RabbitMQ + Mailpit + Prometheus + Grafana)
 docker compose -f docker-compose-dev.yml up -d --build
 
 # 4. Export environment variables
@@ -173,6 +173,8 @@ Additional checks:
 - `http://localhost:15672` — RabbitMQ management UI (guest / guest)
 - `http://localhost:8025` — Mailpit web UI to view sent messages
 - `http://localhost:8080/h2-console` — H2 console (dev profile only)
+- `http://localhost:3001/d/quietspace-backend-overview` — Grafana overview dashboard (admin / admin)
+- `http://localhost:9090/targets` — Prometheus scrape targets
 
 ### Stop
 

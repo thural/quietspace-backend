@@ -152,11 +152,13 @@ These values MUST be kept in sync across files to avoid connection failures:
 |---|---|---|
 | `application.yml` | `management.endpoints.web.exposure.include` | Must include `health,metrics,prometheus` (default in dev) |
 | `application.yml` | `management.endpoint.health.show-details` | Set to `when-authorized` in prod; `always` in dev |
+| `application.yml` | `management.metrics.distribution.percentiles-histogram.http.server.requests` | Must be `true` so HTTP latency panels (`histogram_quantile` over `http_server_requests_seconds_bucket`) return data |
 | `.env` | `ACTIVATION_URL` | Must match frontend URL (`http://localhost:3000/activate` default) |
 | `docker-compose-dev.yml` | Prometheus `scrape_configs.targets` | Must reference `host.docker.internal:8080` for host-mode dev |
 | `docker-compose-dev.yml` | Grafana dashboards | Must have `host.docker.internal` access for dev profiling |
+| `docker-compose-dev.yml` | Grafana provisioning mount | `./monitoring/grafana/provisioning` → `/etc/grafana/provisioning:ro`; dashboard JSON lives in `monitoring/grafana/provisioning/dashboards/` |
 
-**Important:** The Observability stack (Actuator, Prometheus, Grafana) is documented in detail in `docs/architecture/observability.md` and the rulebook `docs/rules/system-rules/06-observability-api.md`. This section only captures the configuration sync points; consult those files for dashboard definitions, alerting rules, and metric naming conventions.
+**Important:** The Observability stack (Actuator, Prometheus, Grafana) is documented in detail in `docs/architecture/observability.md` (including the provisioned dashboard, panels, queries, and manual setup steps) and the rulebook `docs/rules/system-rules/06-observability-api.md`. This section only captures the configuration sync points; consult those files for dashboard definitions, alerting rules, and metric naming conventions.
 
 ### Common Configuration Errors
 

@@ -73,6 +73,8 @@ docker compose -f docker-compose-dev.yml up -d --build
 This starts:
 - **RabbitMQ** (`quietspace-rabbitmq`) on ports `5672` (AMQP) and `15672` (management UI)
 - **Mailpit** (`quietspace-mailpit`) on ports `1025` (SMTP) and `8025` (web UI)
+- **Prometheus** (`quietspace-prometheus`) on port `9090`
+- **Grafana** (`quietspace-grafana`) on port `3001`, with the provisioned **QuietSpace Backend Overview** dashboard
 
 Verify they are running:
 
@@ -150,6 +152,10 @@ open http://localhost:15672   # guest / guest
 
 # Mailpit web UI
 open http://localhost:8025    # view sent messages
+
+# Prometheus targets and Grafana dashboard (observability stack)
+open http://localhost:9090/targets
+open http://localhost:3001/d/quietspace-backend-overview   # admin / admin
 ```
 
 ### 6. Stop (Option A)
@@ -259,3 +265,5 @@ Then open:
 - `http://localhost:8080/h2-console` — H2 console (dev profile only)
 - `http://localhost:8025` — Mailpit to view sent activation emails
 - `http://localhost:15672` — RabbitMQ management UI
+- `http://localhost:3001/d/quietspace-backend-overview` — Grafana overview dashboard (`admin` / `admin`; see `docs/architecture/observability.md` for provisioning and manual setup)
+- `http://localhost:9090/targets` — Prometheus scrape targets

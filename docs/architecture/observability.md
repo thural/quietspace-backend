@@ -193,6 +193,53 @@ class UserHealthIndicatorTest {
 
 ## Dashboards
 
+### Provisioned Grafana Dashboard (Local Dev)
+
+The dev stack (`docker compose -f docker-compose-dev.yml up -d`) runs Grafana at `http://localhost:3001` with a file-provisioned dashboard named **QuietSpace Backend Overview** (uid `quietspace-backend-overview`, folder `QuietSpace`). It contains the four high-signal panels:
+
+| Panel | Prometheus query | Unit |
+|-------|------------------|------|
+| HTTP Request Rate | `sum(rate(http_server_requests_seconds_count{application="quietspace-backend", uri!~".*/actuator/.*"}[5m]))` | req/s |
+| JVM Heap Used | `sum(jvm_memory_used_bytes{application="quietspace-backend", area="heap"})` | bytes |
+| CPU Usage | `process_cpu_usage{application="quietspace-backend"}` | percentunit |
+| HTTP p95 Latency | `histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{application="quietspace-backend", uri!~".*/actuator/.*"}[5m])))` | seconds |
+
+Provisioning files tracked in git:
+
+- `monitoring/grafana/provisioning/datasources/prometheus.yml` — Prometheus datasource (`http://prometheus:9090`, uid `prometheus`)
+- `monitoring/grafana/provisioning/dashboards/dashboards.yml` — file provider pointing at `/etc/grafana/provisioning/dashboards`
+- `monitoring/grafana/provisioning/dashboards/quietspace-overview.json` — dashboard definition
+
+`docker-compose-dev.yml` mounts `./monitoring/grafana/provisioning` at `/etc/grafana/provisioning:ro`. Grafana loads the datasource and dashboard on startup and re-reads dashboard files every 30 seconds. The dashboard is read-only in the UI (`allowUiUpdates: false`); edit the JSON file — Grafana re-reads it within 30 seconds, or restart Grafana to apply immediately.
+
+> **Histogram requirement:** the p95 query requires `http_server_requests_seconds_bucket` series. `application.yml` enables them with `management.metrics.distribution.percentiles-histogram.http.server.requests: true`. Without it, `histogram_quantile` returns no data. Wait for at least two Prometheus scrape intervals (~30 seconds) and generate some non-actuator HTTP traffic (e.g. `curl http://localhost:8080/hello`) before rate/latency panels populate.
+
+#### Setup and verification (manual reference)
+
+1. Start the observability stack:
+   ```bash
+   docker compose -f docker-compose-dev.yml up -d
+   ```
+   Prometheus is at `http://localhost:9090`; confirm the `quietspace-backend` target is `UP` at `http://localhost:9090/targets`.
+2. Check Grafana health:
+   ```bash
+   curl -sS -u admin:admin http://localhost:3001/api/health
+   ```
+   The credentials come from `GF_SECURITY_ADMIN_USER` / `GF_SECURITY_ADMIN_PASSWORD` in `docker-compose-dev.yml`. If `admin/admin` is rejected because an older `grafana-data` volume persisted a different password, reset it:
+   ```bash
+   docker exec quietspace-grafana grafana cli admin reset-admin-password admin
+   ```
+3. Reload provisioning after editing dashboard or datasource files:
+   ```bash
+   docker compose -f docker-compose-dev.yml restart grafana
+   ```
+4. Verify the dashboard was provisioned:
+   ```bash
+   curl -sS -u admin:admin 'http://localhost:3001/api/search?type=dash-db'
+   ```
+   Open `http://localhost:3001/d/quietspace-backend-overview`.
+5. Manual UI fallback (only if you cannot restart Grafana): open Grafana → **Dashboards** → **New** → **New dashboard** → add four **Time series** panels using the queries from the table above with the provisioned **Prometheus** datasource. UI-created panels are stored in the Grafana volume and are not tracked in git; prefer editing `quietspace-overview.json` so the setup stays reproducible.
+
 ### Grafana Dashboard (Recommended Panels)
 | Panel | Query |
 |-------|-------|
