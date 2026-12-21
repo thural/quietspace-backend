@@ -81,6 +81,7 @@ quietspace-backend/
 
 ### Observability & Quality
 - Structured logging, metrics (Micrometer), health endpoints
+- Actuator health probes and Micrometer metrics scraped by Prometheus, with a provisioned Grafana dashboard for HTTP rate/latency, JVM heap, and CPU usage
 - Comprehensive test pyramid: unit, slice, integration, ArchUnit
 - Static analysis: SpotBugs, PMD, Checkstyle (fail build on violation)
 - API docs: OpenAPI 3 (springdoc), AsyncAPI (Springwolf)
