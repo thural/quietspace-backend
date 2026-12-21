@@ -1,0 +1,13 @@
+apiVersion: 1
+
+providers:
+  - name: QuietSpace
+    orgId: 1
+    folder: QuietSpace
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false

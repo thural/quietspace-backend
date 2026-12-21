@@ -131,6 +131,9 @@ management:
   metrics:
     tags:
       application: ${spring.application.name:quietspace-backend}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
   tracing:
     sampling:
       probability: 1.0
