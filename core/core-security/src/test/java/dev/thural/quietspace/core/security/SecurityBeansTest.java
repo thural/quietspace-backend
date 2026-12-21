@@ -7,6 +7,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.filter.CorsFilter;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -36,7 +38,7 @@ class SecurityBeansTest {
     @Test
     void corsFilter_shouldAllowConfiguredOrigins() {
         ReflectionTestUtils.setField(beans, "allowedOrigins",
-                new String[]{"https://frontend-app.com"});
+                List.of("https://frontend-app.com"));
 
         CorsFilter filter = beans.corsFilter();
 
