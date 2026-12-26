@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.containers.RabbitMQContainer;
+import org.testcontainers.mysql.MySQLContainer;
+import org.testcontainers.rabbitmq.RabbitMQContainer;
 import org.testcontainers.utility.DockerImageName;
 
 /**
@@ -43,8 +43,8 @@ class FlywayMigrationIT {
 
         @Bean
         @ServiceConnection
-        MySQLContainer<?> mysqlContainer() {
-            return new MySQLContainer<>(DockerImageName.parse("mysql:8.0"))
+        MySQLContainer mysqlContainer() {
+            return new MySQLContainer(DockerImageName.parse("mysql:8.0"))
                     .withDatabaseName("quietspace_flyway_test")
                     .withUsername("root")
                     .withPassword("test");

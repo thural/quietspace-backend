@@ -43,9 +43,9 @@ dependencies {
 
     // Testcontainers baseline (MySQL); modules needing more declare it themselves
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
-    testImplementation("org.testcontainers:testcontainers:1.21.4")
-    testImplementation("org.testcontainers:mysql:1.21.4")
-    testImplementation("org.testcontainers:junit-jupiter:1.21.4")
+    testImplementation("org.testcontainers:testcontainers")
+    testImplementation("org.testcontainers:testcontainers-mysql")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     // Embedded DB for @DataJpaTest slice tests (repository tests run on H2 by default)
     testRuntimeOnly("com.h2database:h2")
 }
