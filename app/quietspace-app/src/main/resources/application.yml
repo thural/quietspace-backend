@@ -113,7 +113,10 @@ springdoc:
 
 server:
   port: ${SERVER_PORT_NUMBER:8080}
-  forward-headers-strategy: framework
+  request:
+    header:
+      forwarded:
+        strategy: framework
   shutdown: graceful
 
 management:
