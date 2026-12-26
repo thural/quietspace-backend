@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-QuietSpace is a privacy-focused social media platform built as a **Modular Monolith** using Spring Boot 4.1.0, Java 21, and Domain-Driven Design (DDD) with Hexagonal Architecture principles. The architecture enforces strict module boundaries, consumer-owned ports, and event-driven communication — enabling both operational simplicity and future microservice extraction readiness.
+QuietSpace is a privacy-focused social media platform built as a **Modular Monolith** using Spring Boot 4.2.1, Java 21, and Domain-Driven Design (DDD) with Hexagonal Architecture principles. The architecture enforces strict module boundaries, consumer-owned ports, and event-driven communication — enabling both operational simplicity and future microservice extraction readiness.
 
 ## Architecture
 
@@ -90,15 +90,15 @@ quietspace-backend/
 
 | Category | Technology |
 |----------|------------|
-| **Framework** | Spring Boot 4.1.0 |
+| **Framework** | Spring Boot 4.2.1 |
 | **Language** | Java 21 |
 | **Build** | Gradle 9.8.0 (Kotlin DSL, convention plugins) |
 | **Security** | Spring Security 7, JJWT 0.13.0 |
 | **Database** | MySQL 8, JPA/Hibernate 7.4, Flyway |
 | **Messaging** | RabbitMQ, STOMP/WebSocket |
 | **Serialization** | Jackson 3.x (records, modules) |
-| **Mapping** | MapStruct 1.6.3 |
-| **Testing** | JUnit 5, Mockito, Testcontainers, ArchUnit |
+| **Mapping** | MapStruct 1.7.0 |
+| **Testing** | JUnit 5, Mockito, Testcontainers 2.0.5, ArchUnit |
 | **Docs** | springdoc OpenAPI 3, Springwolf AsyncAPI |
 | **Containerization** | Docker, Docker Compose |
 

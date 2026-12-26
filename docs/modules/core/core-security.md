@@ -2,8 +2,8 @@
 
 **Gradle:** `:core:core-security` · **Package root:** `dev.thural.quietspace.core.security`
 **Dependencies:** `implementation(project(":core:core-shared"))`,
-`spring-boot-starter-web/security/data-jpa/validation`, `jjwt-api/impl/jackson:0.13.0`,
-`jackson-databind/annotations/core`, `mapstruct`, Lombok.
+`spring-boot-starter-webmvc/security/data-jpa/validation`, `jjwt-api/impl/jackson:0.13.0`,
+`mapstruct`, Lombok.
 **ArchUnit:** `CoreSecurityArchitectureRulesTest` — must NOT depend on
 `core.web`, `core.messaging`.
 

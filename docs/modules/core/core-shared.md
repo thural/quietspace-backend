@@ -2,9 +2,8 @@
 
 **Gradle:** `:core:core-shared` · **Package root:** `dev.thural.quietspace.core.shared`
 **Dependencies:** no project dependencies (bottom of stack). `implementation` only on
-Spring Boot starters (web, security, validation, mail, amqp, websocket, data-jpa),
-Jackson (`databind`, `jsr310`), `jjwt-api/impl/jackson:0.13.0`, `thumbnailator`,
-`mapstruct`, `thymeleaf-spring6`, Lombok.
+Spring Boot starters (webmvc, security, validation, websocket, data-jpa),
+`mapstruct`, Lombok.
 **ArchUnit:** `CoreSharedArchitectureRulesTest` — must NOT depend on
 `core.data`, `core.web`, `core.security`, `core.messaging`.
 

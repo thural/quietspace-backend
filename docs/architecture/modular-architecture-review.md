@@ -370,7 +370,7 @@ dependencies {
     // Test dependencies
     testImplementation(platform(versions.junitPlatform))
     testImplementation("org.junit.jupiter:junit-jupiter")
-    testImplementation("org.testcontainers:junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
     testImplementation("com.tngtech.archunit:archunit-junit5")
 }
 

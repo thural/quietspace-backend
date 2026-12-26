@@ -114,7 +114,7 @@ domain-notification (sink)
 The root build applies conventions to **all subprojects**:
 
 - **Java toolchain**: Compile with Java 21 (`release = 21`), target Java 25 runtime
-- **Spring Boot 4.1.0** + Spring Dependency Management 1.1.7
+- **Spring Boot 4.2.1** + Spring Dependency Management 1.1.7
 - **Quality gates** (applied to every module):
   - **SpotBugs** 4.9.0 (fail on violation)
   - **PMD** 6.55.0
@@ -135,7 +135,7 @@ plugins {
 
 dependencies {
     // Mechanical deps every domain module needs
-    implementation("spring-boot-starter-web")
+    implementation("spring-boot-starter-webmvc")
     implementation("spring-boot-starter-data-jpa")
     implementation("spring-boot-starter-validation")
     implementation("spring-boot-starter-security")
@@ -156,11 +156,11 @@ dependencies {
     testImplementation("archunit-junit5:1.4.1")  // ArchUnit mandatory
     testRuntimeOnly("junit-platform-launcher")
     
-    // Testcontainers baseline (MySQL)
+    // Testcontainers baseline (MySQL, managed by Spring Boot BOM)
     testImplementation("spring-boot-testcontainers")
-    testImplementation("testcontainers:1.21.4")
-    testImplementation("testcontainers:mysql:1.21.4")
-    testImplementation("testcontainers:junit-jupiter:1.21.4")
+    testImplementation("testcontainers")
+    testImplementation("testcontainers-mysql")
+    testImplementation("testcontainers-junit-jupiter")
     testRuntimeOnly("com.h2database:h2")         // H2 for @DataJpaTest slices
 }
 ```

@@ -3,8 +3,8 @@
 **Gradle:** `:core:core-messaging` · **Package root:** `dev.thural.quietspace.core.messaging`
 **Dependencies:** `implementation(project(":core:core-shared"))`,
 `implementation(project(":core:core-security"))`; starters
-(web/security/validation/data-jpa/amqp/mail/websocket), `spring-security-messaging`,
-`spring-messaging`, `jackson-databind`, `mapstruct`, `springwolf-stomp/ui`
+(webmvc/security/validation/data-jpa/rabbitmq/mail/websocket), `spring-security-messaging`,
+`spring-messaging`, `jackson-databind`, `mapstruct`, `springwolf-stomp/ui/web:3.0.0`
 (WebSocket API docs live with this infra).
 **ArchUnit:** `CoreMessagingArchitectureRulesTest` — must NOT depend on `core.web`.
 

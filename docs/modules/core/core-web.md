@@ -2,8 +2,8 @@
 
 **Gradle:** `:core:core-web` · **Package root:** `dev.thural.quietspace.core.web`
 **Dependencies:** `implementation(project(":core:core-shared"))`;
-starters (web/actuator/security/amqp/mail/validation/data-jpa/thymeleaf/websocket),
-`mapstruct`, `jjwt-api/impl/jackson`, Lombok, `springdoc-openapi-starter-webmvc-ui`.
+starters (webmvc/actuator/security/rabbitmq/mail/validation/data-jpa/thymeleaf/websocket),
+`mapstruct`, `jjwt-api/impl/jackson`, Lombok, `springdoc-openapi-starter-webmvc-ui:3.3.1`.
 **ArchUnit:** `CoreWebArchitectureRulesTest` — must NOT depend on `core.data`,
 `core.security`, `core.messaging`.
 

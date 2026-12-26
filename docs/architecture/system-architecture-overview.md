@@ -12,13 +12,13 @@
 | Concern | Choice |
 |---------|--------|
 | Language / toolchain | Java 21 build target (JDK 25 runtime via toolchain), Gradle 9.8.0 (`gradle/wrapper/gradle-wrapper.properties`), Kotlin DSL |
-| Framework | Spring Boot 4.1.0, Spring Data JPA (Hibernate), Spring Security, Spring WebSocket (STOMP), Spring AMQP |
+| Framework | Spring Boot 4.2.1, Spring Data JPA (Hibernate), Spring Security, Spring WebSocket (STOMP), Spring AMQP (RabbitMQ starter) |
 | Concurrency | Virtual threads enabled (`spring.threads.virtual.enabled=true` in app `application.yml`) |
 | Database / migrations | MySQL 8 (production), Flyway (`spring-boot-starter-flyway` + `flyway-mysql` in app), H2 (embedded, test slices only) |
 | Messaging | RabbitMQ (domain events, transactional outbox relay), STOMP relay for WebSocket horizontal scaling |
 | API docs | OpenAPI/Springdoc in `core-web` (`core/web/OpenApiConfig.java`); SpringWolf STOMP docs deps in `core-messaging` (docket YAML stays in app `application.yml`) |
 | Observability | Actuator, Micrometer Prometheus registry, Micrometer Tracing (Brave) + Zipkin reporter, per-domain `*HealthIndicator` |
-| Test infra | JUnit 5 + Mockito + AssertJ, ArchUnit per module, Testcontainers (MySQL, RabbitMQ) for app integration tests, H2 for domain `@DataJpaTest` slices |
+| Test infra | JUnit 5 + Mockito + AssertJ, ArchUnit per module, Testcontainers 2.0.5 (MySQL, RabbitMQ) for app integration tests, H2 for domain `@DataJpaTest` slices |
 
 Root project name: `quietspace-platform` (`settings.gradle.kts`). Shared build logic:
 `buildSrc/.../quietspace.domain-conventions.gradle.kts` (domain deps, test gates,
