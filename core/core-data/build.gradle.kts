@@ -14,11 +14,11 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("com.fasterxml.jackson.core:jackson-annotations")
-    implementation("org.mapstruct:mapstruct:1.6.3")
-    implementation("org.projectlombok:lombok:1.18.46")
+    implementation("org.mapstruct:mapstruct:1.7.0")
+    implementation("org.projectlombok:lombok")
 
-    annotationProcessor("org.projectlombok:lombok:1.18.46")
-    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+    annotationProcessor("org.projectlombok:lombok")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.7.0")
     annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
 
     testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")

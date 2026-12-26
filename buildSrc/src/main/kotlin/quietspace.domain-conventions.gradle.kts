@@ -12,7 +12,7 @@ plugins {
 
 dependencies {
     // Mechanical deps every domain module needs
-    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-security")
@@ -20,11 +20,11 @@ dependencies {
     implementation("io.micrometer:micrometer-core")
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
-    implementation("org.mapstruct:mapstruct:1.6.3")
-    implementation("org.projectlombok:lombok:1.18.46")
+    implementation("org.mapstruct:mapstruct:1.7.0")
+    implementation("org.projectlombok:lombok")
 
-    annotationProcessor("org.projectlombok:lombok:1.18.46")
-    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+    annotationProcessor("org.projectlombok:lombok")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.7.0")
     annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
 
     // Mandatory test gates for all phases
@@ -36,9 +36,9 @@ dependencies {
     testImplementation("com.tngtech.archunit:archunit-junit5:1.4.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    testCompileOnly("org.projectlombok:lombok:1.18.46")
-    testAnnotationProcessor("org.projectlombok:lombok:1.18.46")
-    testAnnotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+    testCompileOnly("org.projectlombok:lombok")
+    testAnnotationProcessor("org.projectlombok:lombok")
+    testAnnotationProcessor("org.mapstruct:mapstruct-processor:1.7.0")
     testAnnotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
 
     // Testcontainers baseline (MySQL); modules needing more declare it themselves

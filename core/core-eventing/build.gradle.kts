@@ -13,9 +13,9 @@ dependencies {
     implementation(project(":core:core-data"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("tools.jackson.core:jackson-databind")
-    implementation("org.projectlombok:lombok:1.18.46")
+    implementation("org.projectlombok:lombok")
 
-    annotationProcessor("org.projectlombok:lombok:1.18.46")
+    annotationProcessor("org.projectlombok:lombok")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
     testImplementation("org.junit.jupiter:junit-jupiter-params")
