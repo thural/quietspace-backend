@@ -1,8 +1,6 @@
 package dev.thural.quietspace.core.eventing;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -13,9 +11,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class EventSerializerTest {
 
-    private final ObjectMapper mapper = new ObjectMapper()
-            .registerModule(new JavaTimeModule())
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+    private final ObjectMapper mapper = new ObjectMapper();
     private final EventSerializer serializer = new EventSerializer(mapper);
 
     @Test

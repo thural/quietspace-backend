@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.photo.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.domain.photo.PhotoService;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
 import org.junit.jupiter.api.Test;
@@ -40,7 +40,7 @@ class PhotoControllerSliceTest {
     static class TestConfig {
         @Bean
         ObjectMapper objectMapper() {
-            return new com.fasterxml.jackson.databind.ObjectMapper();
+            return new tools.jackson.databind.ObjectMapper();
         }
     }
 

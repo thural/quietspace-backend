@@ -1,8 +1,8 @@
 package dev.thural.quietspace.core.messaging;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.eventing.OutboxEvent;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -67,10 +67,10 @@ public class OutboxEventPublisher {
     private String normalizePayload(String payload) {
         try {
             JsonNode root = objectMapper.readTree(payload);
-            if (root != null && root.isTextual()) {
-                return root.asText();
+            if (root != null && root.isString()) {
+                return root.asString();
             }
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.warn("Outbox event payload is not valid JSON; publishing as-is", e);
         }
         return payload;

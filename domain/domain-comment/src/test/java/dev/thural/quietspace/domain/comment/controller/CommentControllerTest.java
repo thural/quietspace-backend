@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.comment.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.domain.comment.Comment;
 import dev.thural.quietspace.domain.comment.CommentService;

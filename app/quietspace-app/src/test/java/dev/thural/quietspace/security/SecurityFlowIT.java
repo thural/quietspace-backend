@@ -1,6 +1,6 @@
 package dev.thural.quietspace.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.config.TestcontainersConfig;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.infra.mail.EmailService;

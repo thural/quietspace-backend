@@ -1,6 +1,6 @@
 package dev.thural.quietspace.shared.util;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.domain.user.profile.ProfileSettings;
 import dev.thural.quietspace.domain.user.User;

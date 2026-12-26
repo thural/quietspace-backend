@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.chat.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.domain.chat.Chat;
 import dev.thural.quietspace.domain.chat.ChatService;

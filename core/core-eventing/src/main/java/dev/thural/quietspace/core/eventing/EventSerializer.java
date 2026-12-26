@@ -1,10 +1,8 @@
 package dev.thural.quietspace.core.eventing;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -31,15 +29,13 @@ public class EventSerializer {
     private final ObjectMapper objectMapper;
 
     public EventSerializer() {
-        this.objectMapper = new ObjectMapper()
-                .registerModule(new JavaTimeModule())
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        this.objectMapper = new ObjectMapper();
     }
 
     public String serialize(DomainEvent event) {
         try {
             return objectMapper.writeValueAsString(event);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Failed to serialize domain event: {}", event.getClass().getSimpleName(), e);
             throw new IllegalStateException("Failed to serialize domain event", e);
         }
@@ -48,7 +44,7 @@ public class EventSerializer {
     public <T extends DomainEvent> T deserialize(String payload, Class<T> eventType) {
         try {
             return objectMapper.readValue(payload, eventType);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Failed to deserialize domain event payload to {}", eventType.getSimpleName(), e);
             throw new IllegalStateException("Failed to deserialize domain event", e);
         }
@@ -58,16 +54,16 @@ public class EventSerializer {
         try {
             JsonNode root = objectMapper.readTree(payload);
             JsonNode eventTypeNode = root == null ? null : root.get("eventType");
-            if (eventTypeNode == null || eventTypeNode.isNull() || eventTypeNode.asText().isBlank()) {
+            if (eventTypeNode == null || eventTypeNode.isNull() || eventTypeNode.asString().isBlank()) {
                 throw new IllegalArgumentException("Domain event payload is missing eventType");
             }
-            String eventType = eventTypeNode.asText();
+            String eventType = eventTypeNode.asString();
             Class<? extends DomainEvent> eventClass = EVENT_TYPES.get(eventType);
             if (eventClass == null) {
                 throw new IllegalArgumentException("Unknown domain event type: " + eventType);
             }
             return objectMapper.treeToValue(root, eventClass);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Failed to deserialize domain event payload", e);
             throw new IllegalStateException("Failed to deserialize domain event", e);
         }

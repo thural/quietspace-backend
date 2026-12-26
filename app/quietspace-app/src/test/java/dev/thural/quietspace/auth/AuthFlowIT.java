@@ -1,6 +1,6 @@
 package dev.thural.quietspace.auth;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.config.TestcontainersConfig;
 import dev.thural.quietspace.domain.user.token.Token;
 import dev.thural.quietspace.domain.user.token.TokenRepository;

@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.post.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.domain.post.Post;
 import dev.thural.quietspace.domain.post.PostService;

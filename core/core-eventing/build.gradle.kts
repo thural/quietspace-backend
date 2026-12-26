@@ -12,8 +12,7 @@ dependencies {
     implementation(project(":core:core-shared"))
     implementation(project(":core:core-data"))
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("com.fasterxml.jackson.core:jackson-databind")
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
+    implementation("tools.jackson.core:jackson-databind")
     implementation("org.projectlombok:lombok:1.18.46")
 
     annotationProcessor("org.projectlombok:lombok:1.18.46")

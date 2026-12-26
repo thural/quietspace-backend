@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.message.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.security.port.JwtTokenService;
 import dev.thural.quietspace.core.security.port.TokenBlacklistPort;
 import dev.thural.quietspace.domain.chat.Chat;
@@ -58,7 +58,7 @@ class MessageControllerSliceTest {
     static class TestConfig {
         @Bean
         ObjectMapper objectMapper() {
-            return new com.fasterxml.jackson.databind.ObjectMapper();
+            return new tools.jackson.databind.ObjectMapper();
         }
     }
 

@@ -1,6 +1,6 @@
 package dev.thural.quietspace.domain.user.auth.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.domain.user.auth.AuthService;
 import dev.thural.quietspace.domain.user.auth.dto.AuthRequest;
 import dev.thural.quietspace.domain.user.auth.dto.AuthResponse;
