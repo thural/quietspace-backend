@@ -9,25 +9,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ReactionAddedEventTest {
 
     @Test
-    void defaultConstructor_setsEventType() {
-        var event = new ReactionAddedEvent();
-        assertThat(event.getEventType()).isEqualTo("ReactionAdded");
-    }
-
-    @Test
-    void fullConstructor_setsAllFields() {
+    void record_exposesReactionFields() {
         var reactionId = UUID.randomUUID();
         var contentId = UUID.randomUUID();
         var actorId = UUID.randomUUID();
-        var event = new ReactionAddedEvent(reactionId, contentId,
-                "urn:quietspace:post", "like", actorId);
+        var event = new ReactionAddedEvent(reactionId, contentId, "urn:quietspace:post", "like", actorId);
 
-        assertThat(event.getEventType()).isEqualTo("ReactionAdded");
-        assertThat(event.getAggregateType()).isEqualTo("Reaction");
-        assertThat(event.getAggregateId()).isEqualTo(reactionId);
-        assertThat(event.getContentId()).isEqualTo(contentId);
-        assertThat(event.getContentType()).isEqualTo("urn:quietspace:post");
-        assertThat(event.getReactionType()).isEqualTo("like");
-        assertThat(event.getActorId()).isEqualTo(actorId);
+        assertThat(event.reactionId()).isEqualTo(reactionId);
+        assertThat(event.contentId()).isEqualTo(contentId);
+        assertThat(event.contentType()).isEqualTo("urn:quietspace:post");
+        assertThat(event.reactionType()).isEqualTo("like");
+        assertThat(event.actorId()).isEqualTo(actorId);
+        assertThat(event).isEqualTo(new ReactionAddedEvent(reactionId, contentId,
+                "urn:quietspace:post", "like", actorId));
     }
 }

@@ -1,161 +1,222 @@
 # Domain Event Catalog
 
 ## Overview
-All domain events are defined in `core-shared` and published via **Transactional Outbox** pattern for guaranteed at-least-once delivery.
+All domain events are defined in `core-eventing` and published via the
+**Transactional Outbox** pattern for guaranteed at-least-once delivery.
+
+Domain events are immutable facts: `DomainEvent` is a closed sealed interface and
+each event is a record carrying only its payload fields. Delivery metadata lives
+in a separate `EventEnvelope` record, so aggregate identity is supplied at
+publication time instead of mutating event instances.
+
+```java
+public sealed interface DomainEvent
+        permits UserRegisteredEvent, UserDeletedEvent, UserFollowedEvent,
+                UserUnfollowedEvent, UserPrivacyChangedEvent, PostCreatedEvent,
+                CommentCreatedEvent, MessageSentEvent, ReactionAddedEvent {
+}
+
+public record UserRegisteredEvent(
+        UUID userId, String username, String email, String activationCode
+) implements DomainEvent {}
+
+public record EventEnvelope(
+        UUID eventId,
+        OffsetDateTime occurredAt,
+        String aggregateType,
+        UUID aggregateId,
+        String eventType,
+        DomainEvent payload
+) {}
+```
 
 ---
 
-## Event Base Class
-```java
-public abstract class DomainEvent {
-    private UUID eventId = UUID.randomUUID();
-    private OffsetDateTime timestamp = OffsetDateTime.now();
-    private String aggregateType;
-    private UUID aggregateId;
-    private String eventType;
+## Wire Format and Compatibility
+
+`EventSerializer` reads and writes the **flat JSON shape** used by existing
+outbox rows and RabbitMQ messages: envelope metadata and payload fields share
+one top-level JSON object.
+
+```json
+{
+  "eventId": "00000000-0000-0000-0000-000000000000",
+  "timestamp": "2026-01-01T00:00:00Z",
+  "aggregateType": "User",
+  "aggregateId": "00000000-0000-0000-0000-000000000000",
+  "eventType": "UserPrivacyChanged",
+  "userId": "00000000-0000-0000-0000-000000000000",
+  "private": true
 }
 ```
+
+- Legacy outbox rows and broker payloads remain decodable.
+- Decoding strips envelope fields (`eventId`, `timestamp`, `aggregateType`,
+  `aggregateId`, `eventType`) and dispatches over the concrete event records to
+  build the typed payload.
+- Unknown or missing `eventType` is rejected with `IllegalArgumentException`.
+  `DomainEventConsumer` converts deserialization failures into
+  `AmqpRejectAndDontRequeueException` (dead-letter path, no requeue).
+- `timestamp` is the wire name for `EventEnvelope.occurredAt`.
+- `UserPrivacyChangedEvent.isPrivate` keeps its legacy wire name `"private"`.
+- No Jackson polymorphic default typing is enabled.
+
+---
+
+## Envelope Metadata
+
+Every event envelope carries:
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `eventId` | UUID | Unique event identifier (idempotency key) |
+| `occurredAt` | OffsetDateTime | Event creation time (wire field `timestamp`) |
+| `aggregateType` | String | Aggregate type, e.g. `"User"` |
+| `aggregateId` | UUID | Aggregate identifier used for routing |
+| `eventType` | String | Stable event type discriminator |
+| `payload` | DomainEvent | Immutable event record |
+
+`TransactionalEventPublisher.publish(aggregateType, aggregateId, payload)`
+assigns the envelope metadata and writes the serialized flat payload to the
+outbox in the caller's transaction.
 
 ---
 
 ## Events
 
+Event tables below list payload fields; envelope metadata is common to all
+events.
+
 ### 1. UserRegisteredEvent
 | Property | Type | Description |
 |----------|------|-------------|
-| `eventId` | UUID | Unique event identifier |
-| `timestamp` | OffsetDateTime | Event creation time |
-| `aggregateType` | String | "User" |
-| `aggregateId` | UUID | User ID |
-| `eventType` | String | "UserRegistered" |
+| `userId` | UUID | Registered user ID |
 | `username` | String | Registered username |
 | `email` | String | Registered email |
 | `activationCode` | String | Account activation code (for activation email) |
 
-**Publisher**: `domain-user` → `AuthService.register()` (via `TransactionalEventPublisher`, same TX as user + token persist)
-**Consumers**: `domain-notification` → welcome notification + activation email (`EmailEvent` → `email.queue`)
+**Aggregate**: `User` / user ID
+**Event type**: `UserRegistered`
+**Publisher**: `domain-user` → `AuthService.register()`, `resendActivationToken()` (via `TransactionalEventPublisher`, same TX as user + token persist)
+**Consumers**: `domain-notification` → welcome notification + activation email (`EmailEvent` → `email.queue`); `domain-post` → `PostVisibilityProjector` (default visibility row)
 **Routing Key**: `domain.user.registered`
 
 ---
 
-### 2. PostCreatedEvent
+### 2. UserDeletedEvent
 | Property | Type | Description |
 |----------|------|-------------|
-| `eventId` | UUID | Unique event identifier |
-| `timestamp` | OffsetDateTime | Event creation time |
-| `aggregateType` | String | "Post" |
-| `aggregateId` | UUID | Post ID |
-| `eventType` | String | "PostCreated" |
+| `userId` | UUID | Deleted user ID |
+
+**Aggregate**: `User` / user ID
+**Event type**: `UserDeleted`
+**Publisher**: `domain-user` → `UserServiceImpl.deleteUserById()`
+**Consumers**: `domain-photo` → `PhotoCleanupListener` (deletes orphaned photos)
+**Routing Key**: `domain.user.deleted`
+
+---
+
+### 3. PostCreatedEvent
+| Property | Type | Description |
+|----------|------|-------------|
+| `postId` | UUID | Created post ID |
 | `authorId` | UUID | Post author ID |
 | `title` | String | Post title |
 | `text` | String | Post content |
 
+**Aggregate**: `Post` / post ID
+**Event type**: `PostCreated`
 **Publisher**: `domain-post` → `PostService.createPost()`
 **Consumers**: `domain-notification` → mention notifications
 **Routing Key**: `domain.post.created`
 
 ---
 
-### 3. CommentCreatedEvent
+### 4. CommentCreatedEvent
 | Property | Type | Description |
 |----------|------|-------------|
-| `eventId` | UUID | Unique event identifier |
-| `timestamp` | OffsetDateTime | Event creation time |
-| `aggregateType` | String | "Comment" |
-| `aggregateId` | UUID | Comment ID |
-| `eventType` | String | "CommentCreated" |
+| `commentId` | UUID | Created comment ID |
 | `postId` | UUID | Parent post ID |
 | `authorId` | UUID | Comment author ID |
 | `text` | String | Comment content |
 
+**Aggregate**: `Comment` / comment ID
+**Event type**: `CommentCreated`
 **Publisher**: `domain-comment` → `CommentService.createComment()`
 **Consumers**: `domain-notification` → comment notification to post owner
 **Routing Key**: `domain.comment.created`
 
 ---
 
-### 4. ReactionAddedEvent
+### 5. ReactionAddedEvent
 | Property | Type | Description |
 |----------|------|-------------|
-| `eventId` | UUID | Unique event identifier |
-| `timestamp` | OffsetDateTime | Event creation time |
-| `aggregateType` | String | "Reaction" |
-| `aggregateId` | UUID | Reaction ID |
-| `eventType` | String | "ReactionAdded" |
+| `reactionId` | UUID | Created reaction ID |
 | `contentId` | UUID | Target content ID (post/comment/message) |
-| `contentType` | EntityType | POST, COMMENT, MESSAGE |
-| `reactionType` | ReactionType | LIKE, DISLIKE |
+| `contentType` | String | Canonical target URN (`urn:quietspace:post`, etc.; legacy enum values accepted) |
+| `reactionType` | String | Reaction type (`like`, `dislike`) |
 | `actorId` | UUID | User who added reaction |
 
+**Aggregate**: `Reaction` / reaction ID
+**Event type**: `ReactionAdded`
 **Publisher**: `domain-reaction` → `ReactionService.addReaction()`
 **Consumers**: `domain-notification` → reaction notification to content owner
 **Routing Key**: `domain.reaction.added`
 
 ---
 
-### 5. MessageSentEvent
+### 6. MessageSentEvent
 | Property | Type | Description |
 |----------|------|-------------|
-| `eventId` | UUID | Unique event identifier |
-| `timestamp` | OffsetDateTime | Event creation time |
-| `aggregateType` | String | "Message" |
-| `aggregateId` | UUID | Message ID |
-| `eventType` | String | "MessageSent" |
+| `messageId` | UUID | Sent message ID |
 | `chatId` | UUID | Chat ID |
 | `senderId` | UUID | Message sender ID |
 | `text` | String | Message content |
 
+**Aggregate**: `Message` / message ID
+**Event type**: `MessageSent`
 **Publisher**: `domain-message` → `MessageService.sendMessage()`
 **Consumers**: `domain-notification` → message notification; `domain-chat` → update last message
 **Routing Key**: `domain.message.sent`
 
 ---
 
-### 6. UserFollowedEvent
+### 7. UserFollowedEvent
 | Property | Type | Description |
 |----------|------|-------------|
-| `eventId` | UUID | Unique event identifier |
-| `timestamp` | OffsetDateTime | Event creation time |
-| `aggregateType` | String | "User" |
-| `aggregateId` | UUID | Followed user ID |
-| `eventType` | String | "UserFollowed" |
 | `followerId` | UUID | User who followed |
 | `followedId` | UUID | User who was followed |
 
-**Publisher**: `domain-user` → `UserService.followUser()`
-**Consumers**: `domain-notification` → follow notification
+**Aggregate**: `User` / followed user ID
+**Event type**: `UserFollowed`
+**Publisher**: `domain-user` → `UserService.followUser()`, `acceptFollowRequest()` / `rejectFollowRequest()`
+**Consumers**: `domain-notification` → follow notification; `domain-post` → `PostVisibilityProjector`
 **Routing Key**: `domain.user.followed`
 
 ---
 
-### 7. UserUnfollowedEvent
+### 8. UserUnfollowedEvent
 | Property | Type | Description |
 |----------|------|-------------|
-| `eventId` | UUID | Unique event identifier |
-| `timestamp` | OffsetDateTime | Event creation time |
-| `aggregateType` | String | "User" |
-| `aggregateId` | UUID | Unfollowed user ID |
-| `eventType` | String | "UserUnfollowed" |
 | `followerId` | UUID | User who unfollowed |
 | `followedId` | UUID | User who was unfollowed |
 
+**Aggregate**: `User` / unfollowed user ID
+**Event type**: `UserUnfollowed`
 **Publisher**: `domain-user` → `UserService.unfollowUser()`, `removeFollower()`
 **Consumers**: `domain-post` → `PostVisibilityProjector` (removes viewer→author access edge)
 **Routing Key**: `domain.user.unfollowed`
 
 ---
 
-### 8. UserPrivacyChangedEvent
+### 9. UserPrivacyChangedEvent
 | Property | Type | Description |
 |----------|------|-------------|
-| `eventId` | UUID | Unique event identifier |
-| `timestamp` | OffsetDateTime | Event creation time |
-| `aggregateType` | String | "User" |
-| `aggregateId` | UUID | User ID |
-| `eventType` | String | "UserPrivacyChanged" |
 | `userId` | UUID | User ID |
-| `isPrivate` | Boolean | New privacy state |
+| `isPrivate` | boolean | New privacy state (wire field `"private"`) |
 
+**Aggregate**: `User` / user ID
+**Event type**: `UserPrivacyChanged`
 **Publisher**: `domain-user` → `UserService.saveProfileSettings()` (only on change)
 **Consumers**: `domain-post` → `PostVisibilityProjector` (upserts author visibility row)
 **Routing Key**: `domain.user.privacy-changed`
@@ -163,7 +224,10 @@ public abstract class DomainEvent {
 
 ---
 
-### 9. EmailEvent
+### 10. EmailEvent
+`EmailEvent` is an email-delivery payload, not a member of the sealed
+`DomainEvent` hierarchy.
+
 | Property | Type | Description |
 |----------|------|-------------|
 | `to` | String | Recipient email |
@@ -182,10 +246,12 @@ public abstract class DomainEvent {
 ### Transactional Outbox
 | Component | Purpose |
 |-----------|---------|
+| `EventEnvelope` | Immutable record carrying event metadata plus `DomainEvent` payload |
 | `OutboxEvent` | JPA entity: id, aggregateType, aggregateId, eventType, payload, createdAt, publishedAt |
 | `OutboxEventRepository` | Spring Data: `findUnpublishedEvents()`, `markAsPublished()` |
-| `TransactionalEventPublisher` | Saves event to outbox within same transaction as aggregate |
+| `TransactionalEventPublisher` | Builds an `EventEnvelope` and saves the flat payload to the outbox in the same transaction as the aggregate |
 | `OutboxEventPoller` | `@Scheduled` (5s) polls unpublished, publishes to RabbitMQ, marks published |
+| `OutboxEventPublisher` | Sends persisted JSON as raw AMQP message (unwraps double-encoded JSON) |
 
 ### RabbitMQ Topology
 ```
@@ -197,6 +263,10 @@ Exchange: domain.events (topic)
 Exchange: email.exchange (topic)
   └── Queue: email.queue (core-messaging EmailEventConsumer)
 ```
+
+`DomainEventConsumer` deserializes the flat payload into an `EventEnvelope` and
+dispatches it via `ApplicationEventPublisher`. Malformed JSON or unknown event
+types are rejected without requeue.
 
 ### STOMP over WebSocket
 - **Broker Relay**: RabbitMQ (`/topic`, `/queue`)
@@ -211,23 +281,34 @@ Exchange: email.exchange (topic)
 
 ```java
 @EventListener
-public void onUserRegistered(UserRegisteredEvent event) {
-    if (processedEventRepository.existsByEventId(event.getEventId())) {
+public void onUserRegistered(EventEnvelope envelope) {
+    if (!(envelope.payload() instanceof UserRegisteredEvent event)) {
+        return;
+    }
+    if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), "consumer-name")) {
         return; // Already processed
     }
     // ... process event
-    processedEventRepository.save(new ProcessedEvent(event.getEventId()));
+    processedEventRepository.save(ProcessedEvent.builder()
+            .eventId(envelope.eventId())
+            .consumer("consumer-name")
+            .eventType(envelope.eventType())
+            .processedAt(OffsetDateTime.now())
+            .build());
 }
 ```
 
-**ProcessedEvent Table**: `eventId` (PK), `processedAt`, TTL-based cleanup.
+**ProcessedEvent Table**: composite key (`eventId`, `consumer`), `processedAt`, TTL-based cleanup.
 
 ---
 
 ## Testing Events
 | Test | Module | Purpose |
 |------|--------|---------|
-| `EventSerializerTest` | core-shared | Serialize/deserialize roundtrip for all events |
-| `TransactionalEventPublisherTest` | core-shared | Event saved in same TX, rollback on failure |
+| `EventEnvelopeTest` | core-eventing | Envelope factory assigns metadata and validates required fields |
+| `EventSerializerTest` | core-eventing | Serialize/deserialize roundtrip for every event variant plus legacy flat payload |
+| `TransactionalEventPublisherTest` | core-eventing | Envelope written to outbox in same TX, aggregate metadata supplied at publish |
+| per-event `*EventTest` | core-eventing | Record accessors and value equality for each event |
+| `DomainEventConsumerTest` | core-messaging | Dispatch envelope; malformed/unknown payload rejected without requeue |
 | `NotificationEventListenerTest` | domain-notification | Each `@EventListener` creates correct notification |
 | `OutboxEventPollerIntegrationTest` | app | End-to-end: aggregate change → outbox → RabbitMQ → consumer |

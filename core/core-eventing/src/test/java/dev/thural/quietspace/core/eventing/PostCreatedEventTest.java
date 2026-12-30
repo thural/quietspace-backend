@@ -9,22 +9,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PostCreatedEventTest {
 
     @Test
-    void defaultConstructor_setsEventType() {
-        var event = new PostCreatedEvent();
-        assertThat(event.getEventType()).isEqualTo("PostCreated");
-    }
-
-    @Test
-    void fullConstructor_setsAllFields() {
+    void record_exposesPostFields() {
         var postId = UUID.randomUUID();
         var authorId = UUID.randomUUID();
         var event = new PostCreatedEvent(postId, authorId, "title", "body");
 
-        assertThat(event.getEventType()).isEqualTo("PostCreated");
-        assertThat(event.getAggregateType()).isEqualTo("Post");
-        assertThat(event.getAggregateId()).isEqualTo(postId);
-        assertThat(event.getAuthorId()).isEqualTo(authorId);
-        assertThat(event.getTitle()).isEqualTo("title");
-        assertThat(event.getText()).isEqualTo("body");
+        assertThat(event.postId()).isEqualTo(postId);
+        assertThat(event.authorId()).isEqualTo(authorId);
+        assertThat(event.title()).isEqualTo("title");
+        assertThat(event.text()).isEqualTo("body");
+        assertThat(event).isEqualTo(new PostCreatedEvent(postId, authorId, "title", "body"));
     }
 }

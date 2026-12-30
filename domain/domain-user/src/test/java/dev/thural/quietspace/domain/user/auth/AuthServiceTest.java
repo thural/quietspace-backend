@@ -119,7 +119,11 @@ class AuthServiceTest {
     @Test
     void register_givenValidRequest_shouldSaveUserAndSendEmail() {
         when(passwordEncoder.encode("rawPassword")).thenReturn("encodedPassword");
-        when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
+            User saved = invocation.getArgument(0);
+            saved.setId(UUID.randomUUID());
+            return saved;
+        });
 
         authService.register(registrationRequest);
 
@@ -137,14 +141,14 @@ class AuthServiceTest {
         assertThat(savedUser.isEnabled()).isFalse();
         assertThat(savedUser.getProfileSettings()).isNotNull();
 
-        verify(eventPublisher).publish(any(UserRegisteredEvent.class));
+        verify(eventPublisher).publish(anyString(), any(), any(UserRegisteredEvent.class));
     }
 
     @Test
     void register_whenPublisherFails_shouldPropagate() {
         when(passwordEncoder.encode(anyString())).thenReturn("encoded");
         when(userRepository.save(any(User.class))).thenReturn(user);
-        doThrow(new RuntimeException("Broker error")).when(eventPublisher).publish(any(UserRegisteredEvent.class));
+        doThrow(new RuntimeException("Broker error")).when(eventPublisher).publish(anyString(), any(), any(UserRegisteredEvent.class));
 
         assertThatThrownBy(() -> authService.register(registrationRequest))
                 .isInstanceOf(RuntimeException.class)
@@ -204,7 +208,7 @@ class AuthServiceTest {
                 .isInstanceOf(RuntimeException.class)
                 .hasMessageContaining("expired");
 
-        verify(eventPublisher).publish(any(UserRegisteredEvent.class));
+        verify(eventPublisher).publish(anyString(), any(), any(UserRegisteredEvent.class));
     }
 
     @Test
@@ -321,7 +325,7 @@ class AuthServiceTest {
 
         authService.resendActivationToken("test@example.com");
 
-        verify(eventPublisher).publish(any(UserRegisteredEvent.class));
+        verify(eventPublisher).publish(anyString(), any(), any(UserRegisteredEvent.class));
     }
 
     @Test

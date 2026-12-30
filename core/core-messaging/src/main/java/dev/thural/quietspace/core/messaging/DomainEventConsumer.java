@@ -1,6 +1,6 @@
 package dev.thural.quietspace.core.messaging;
 
-import dev.thural.quietspace.core.eventing.DomainEvent;
+import dev.thural.quietspace.core.eventing.EventEnvelope;
 import dev.thural.quietspace.core.eventing.EventSerializer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Consumes domain events from {@code domain.events.queue}, deserializes the
- * stored JSON payload back into its event type, and dispatches it to the
+ * stored JSON payload into an {@link EventEnvelope}, and dispatches it to the
  * application's {@code @EventListener} beans.
  */
 @Slf4j
@@ -29,15 +29,15 @@ public class DomainEventConsumer {
     @RabbitListener(queues = RabbitMQConfig.DOMAIN_EVENTS_QUEUE)
     public void handleDomainEvent(Message message) {
         String payload = StandardCharsets.UTF_8.decode(ByteBuffer.wrap(message.getBody())).toString();
-        DomainEvent event;
+        EventEnvelope envelope;
         try {
-            event = eventSerializer.deserialize(payload);
+            envelope = eventSerializer.deserialize(payload);
         } catch (RuntimeException e) {
             log.error("Rejecting malformed domain event message: {}", e.getMessage(), e);
             throw new AmqpRejectAndDontRequeueException("Malformed domain event payload", e);
         }
 
-        applicationEventPublisher.publishEvent(event);
-        log.debug("Dispatched domain event {} ({})", event.getEventType(), event.getEventId());
+        applicationEventPublisher.publishEvent(envelope);
+        log.debug("Dispatched domain event {} ({})", envelope.eventType(), envelope.eventId());
     }
 }

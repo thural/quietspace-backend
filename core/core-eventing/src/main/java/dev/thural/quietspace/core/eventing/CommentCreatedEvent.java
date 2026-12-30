@@ -1,28 +1,18 @@
 package dev.thural.quietspace.core.eventing;
 
-import lombok.Getter;
-import lombok.Setter;
-
+import java.util.Objects;
 import java.util.UUID;
 
-@Getter
-@Setter
-public class CommentCreatedEvent extends DomainEvent {
+public record CommentCreatedEvent(
+        UUID commentId,
+        UUID postId,
+        UUID authorId,
+        String text
+) implements DomainEvent {
 
-    private String text;
-    private UUID postId;
-    private UUID authorId;
-
-    public CommentCreatedEvent() {
-        setEventType("CommentCreated");
-    }
-
-    public CommentCreatedEvent(UUID commentId, UUID postId, UUID authorId, String text) {
-        this();
-        setAggregateType("Comment");
-        setAggregateId(commentId);
-        this.postId = postId;
-        this.authorId = authorId;
-        this.text = text;
+    public CommentCreatedEvent {
+        Objects.requireNonNull(commentId, "commentId is required");
+        Objects.requireNonNull(postId, "postId is required");
+        Objects.requireNonNull(authorId, "authorId is required");
     }
 }

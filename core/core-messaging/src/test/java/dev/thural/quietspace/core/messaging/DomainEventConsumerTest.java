@@ -1,5 +1,6 @@
 package dev.thural.quietspace.core.messaging;
 
+import dev.thural.quietspace.core.eventing.EventEnvelope;
 import dev.thural.quietspace.core.eventing.EventSerializer;
 import dev.thural.quietspace.core.eventing.UserRegisteredEvent;
 import org.junit.jupiter.api.Test;
@@ -32,14 +33,16 @@ class DomainEventConsumerTest {
     private DomainEventConsumer consumer;
 
     @Test
-    void handleDomainEvent_deserializesAndDispatchesEvent() {
+    void handleDomainEvent_deserializesAndDispatchesEnvelope() {
         String payload = "{\"eventType\":\"UserRegistered\"}";
-        var event = new UserRegisteredEvent(UUID.randomUUID(), "john", "john@example.com", "123456");
-        when(eventSerializer.deserialize(payload)).thenReturn(event);
+        UUID userId = UUID.randomUUID();
+        var envelope = EventEnvelope.create("User", userId,
+                new UserRegisteredEvent(userId, "john", "john@example.com", "123456"));
+        when(eventSerializer.deserialize(payload)).thenReturn(envelope);
 
         consumer.handleDomainEvent(message(payload));
 
-        verify(applicationEventPublisher).publishEvent(event);
+        verify(applicationEventPublisher).publishEvent(envelope);
     }
 
     @Test

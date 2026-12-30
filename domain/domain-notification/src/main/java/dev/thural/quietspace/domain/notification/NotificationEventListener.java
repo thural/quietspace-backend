@@ -1,10 +1,18 @@
 package dev.thural.quietspace.domain.notification;
 
-import dev.thural.quietspace.core.eventing.*;
-import dev.thural.quietspace.infra.mail.EmailEvent;
-import dev.thural.quietspace.infra.mail.EmailEventPublisher;
+import dev.thural.quietspace.core.eventing.CommentCreatedEvent;
+import dev.thural.quietspace.core.eventing.EventEnvelope;
+import dev.thural.quietspace.core.eventing.MessageSentEvent;
+import dev.thural.quietspace.core.eventing.PostCreatedEvent;
+import dev.thural.quietspace.core.eventing.ProcessedEvent;
+import dev.thural.quietspace.core.eventing.ProcessedEventRepository;
+import dev.thural.quietspace.core.eventing.ReactionAddedEvent;
+import dev.thural.quietspace.core.eventing.UserFollowedEvent;
+import dev.thural.quietspace.core.eventing.UserRegisteredEvent;
 import dev.thural.quietspace.domain.notification.port.NotificationCommentPort;
 import dev.thural.quietspace.domain.notification.port.NotificationPostPort;
+import dev.thural.quietspace.infra.mail.EmailEvent;
+import dev.thural.quietspace.infra.mail.EmailEventPublisher;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,39 +50,42 @@ public class NotificationEventListener {
 
     @EventListener
     @Transactional
-    public void onUserRegistered(UserRegisteredEvent event) {
-        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
-            log.debug("Event {} already processed, skipping", event.getEventId());
+    public void onUserRegistered(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof UserRegisteredEvent event)) {
             return;
         }
-        log.info("Processing UserRegisteredEvent for user {}", event.getAggregateId());
+        if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), CONSUMER)) {
+            log.debug("Event {} already processed, skipping", envelope.eventId());
+            return;
+        }
+        log.info("Processing UserRegisteredEvent for user {}", event.userId());
         // Send welcome notification
         var notification = notificationRepository.save(
                 Notification.builder()
                         .notificationType(NotificationType.FOLLOW_REQUEST)
-                        .contentId(event.getAggregateId())
-                        .actorId(event.getAggregateId())
-                        .userId(event.getAggregateId())
+                        .contentId(event.userId())
+                        .actorId(event.userId())
+                        .userId(event.userId())
                         .build()
         );
-        sendNotification(event.getAggregateId(), notification);
+        sendNotification(event.userId(), notification);
         sendActivationEmail(event);
         processedEventRepository.save(ProcessedEvent.builder()
-                .eventId(event.getEventId())
+                .eventId(envelope.eventId())
                 .consumer(CONSUMER)
-                .eventType(event.getEventType())
+                .eventType(envelope.eventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
     }
 
     private void sendActivationEmail(UserRegisteredEvent event) {
         Map<String, Object> variables = new HashMap<>();
-        variables.put("username", event.getUsername());
+        variables.put("username", event.username());
         variables.put("confirmationUrl", activationUrl);
-        variables.put("activationCode", event.getActivationCode());
+        variables.put("activationCode", event.activationCode());
 
         emailEventPublisher.publish(new EmailEvent(
-                event.getEmail(),
+                event.email(),
                 "account activation",
                 "activate_account",
                 variables
@@ -83,114 +94,129 @@ public class NotificationEventListener {
 
     @EventListener
     @Transactional
-    public void onPostCreated(PostCreatedEvent event) {
-        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
-            log.debug("Event {} already processed, skipping", event.getEventId());
+    public void onPostCreated(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof PostCreatedEvent)) {
             return;
         }
-        log.info("Processing PostCreatedEvent for post {}", event.getAggregateId());
+        if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), CONSUMER)) {
+            log.debug("Event {} already processed, skipping", envelope.eventId());
+            return;
+        }
+        log.info("Processing PostCreatedEvent for post {}", envelope.aggregateId());
         // Handle mentions, etc.
         processedEventRepository.save(ProcessedEvent.builder()
-                .eventId(event.getEventId())
+                .eventId(envelope.eventId())
                 .consumer(CONSUMER)
-                .eventType(event.getEventType())
+                .eventType(envelope.eventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
     }
 
     @EventListener
     @Transactional
-    public void onCommentCreated(CommentCreatedEvent event) {
-        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
-            log.debug("Event {} already processed, skipping", event.getEventId());
+    public void onCommentCreated(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof CommentCreatedEvent event)) {
             return;
         }
-        log.info("Processing CommentCreatedEvent for comment {}", event.getAggregateId());
+        if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), CONSUMER)) {
+            log.debug("Event {} already processed, skipping", envelope.eventId());
+            return;
+        }
+        log.info("Processing CommentCreatedEvent for comment {}", event.commentId());
         var notification = notificationRepository.save(
                 Notification.builder()
                         .notificationType(NotificationType.COMMENT)
-                        .contentId(event.getAggregateId())
-                        .actorId(event.getAuthorId())
-                        .userId(getUserIdByPostId(event.getPostId()))
+                        .contentId(event.commentId())
+                        .actorId(event.authorId())
+                        .userId(getUserIdByPostId(event.postId()))
                         .build()
         );
-        sendNotification(getUserIdByPostId(event.getPostId()), notification);
+        sendNotification(getUserIdByPostId(event.postId()), notification);
         processedEventRepository.save(ProcessedEvent.builder()
-                .eventId(event.getEventId())
+                .eventId(envelope.eventId())
                 .consumer(CONSUMER)
-                .eventType(event.getEventType())
+                .eventType(envelope.eventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
     }
 
     @EventListener
     @Transactional
-    public void onReactionAdded(ReactionAddedEvent event) {
-        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
-            log.debug("Event {} already processed, skipping", event.getEventId());
+    public void onReactionAdded(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof ReactionAddedEvent event)) {
             return;
         }
-        log.info("Processing ReactionAddedEvent for reaction {}", event.getAggregateId());
-        NotificationType type = switch (normalizeContentType(event.getContentType())) {
+        if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), CONSUMER)) {
+            log.debug("Event {} already processed, skipping", envelope.eventId());
+            return;
+        }
+        log.info("Processing ReactionAddedEvent for reaction {}", event.reactionId());
+        NotificationType type = switch (normalizeContentType(event.contentType())) {
             case "urn:quietspace:comment" -> COMMENT_REACTION;
             case "urn:quietspace:post" -> POST_REACTION;
-            default -> throw new IllegalArgumentException("Unknown content type: " + event.getContentType());
+            default -> throw new IllegalArgumentException("Unknown content type: " + event.contentType());
         };
         var notification = notificationRepository.save(
                 Notification.builder()
                         .notificationType(type)
-                        .contentId(event.getContentId())
-                        .actorId(event.getActorId())
-                        .userId(getRecipientId(type, event.getContentId()))
+                        .contentId(event.contentId())
+                        .actorId(event.actorId())
+                        .userId(getRecipientId(type, event.contentId()))
                         .build()
         );
-        sendNotification(getRecipientId(toNotificationType(event.getContentType()), event.getContentId()), notification);
+        sendNotification(getRecipientId(toNotificationType(event.contentType()), event.contentId()), notification);
         processedEventRepository.save(ProcessedEvent.builder()
-                .eventId(event.getEventId())
+                .eventId(envelope.eventId())
                 .consumer(CONSUMER)
-                .eventType(event.getEventType())
+                .eventType(envelope.eventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
     }
 
     @EventListener
     @Transactional
-    public void onMessageSent(MessageSentEvent event) {
-        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
-            log.debug("Event {} already processed, skipping", event.getEventId());
+    public void onMessageSent(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof MessageSentEvent)) {
             return;
         }
-        log.info("Processing MessageSentEvent for message {}", event.getAggregateId());
+        if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), CONSUMER)) {
+            log.debug("Event {} already processed, skipping", envelope.eventId());
+            return;
+        }
+        log.info("Processing MessageSentEvent for message {}", envelope.aggregateId());
         // Note: MessageSentEvent doesn't have recipientId, notification would need to be sent to chat participants
         processedEventRepository.save(ProcessedEvent.builder()
-                .eventId(event.getEventId())
+                .eventId(envelope.eventId())
                 .consumer(CONSUMER)
-                .eventType(event.getEventType())
+                .eventType(envelope.eventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
     }
 
     @EventListener
     @Transactional
-    public void onUserFollowed(UserFollowedEvent event) {
-        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
-            log.debug("Event {} already processed, skipping", event.getEventId());
+    public void onUserFollowed(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof UserFollowedEvent event)) {
             return;
         }
-        log.info("Processing UserFollowedEvent for user {}", event.getAggregateId());
+        if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), CONSUMER)) {
+            log.debug("Event {} already processed, skipping", envelope.eventId());
+            return;
+        }
+        log.info("Processing UserFollowedEvent for user {}", event.followedId());
         var notification = notificationRepository.save(
                 Notification.builder()
                         .notificationType(NotificationType.FOLLOW_REQUEST)
-                        .contentId(event.getFollowedId())
-                        .actorId(event.getFollowerId())
-                        .userId(event.getFollowedId())
+                        .contentId(event.followedId())
+                        .actorId(event.followerId())
+                        .userId(event.followedId())
                         .build()
         );
-        sendNotification(event.getFollowedId(), notification);
+        sendNotification(event.followedId(), notification);
         processedEventRepository.save(ProcessedEvent.builder()
-                .eventId(event.getEventId())
+                .eventId(envelope.eventId())
                 .consumer(CONSUMER)
-                .eventType(event.getEventType())
+                .eventType(envelope.eventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
     }

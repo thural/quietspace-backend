@@ -1,6 +1,12 @@
 package dev.thural.quietspace.domain.post;
 
-import dev.thural.quietspace.core.eventing.*;
+import dev.thural.quietspace.core.eventing.EventEnvelope;
+import dev.thural.quietspace.core.eventing.ProcessedEvent;
+import dev.thural.quietspace.core.eventing.ProcessedEventRepository;
+import dev.thural.quietspace.core.eventing.UserFollowedEvent;
+import dev.thural.quietspace.core.eventing.UserPrivacyChangedEvent;
+import dev.thural.quietspace.core.eventing.UserRegisteredEvent;
+import dev.thural.quietspace.core.eventing.UserUnfollowedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
@@ -8,6 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
 
 /**
  * Maintains the feed-visibility read model ({@code post_author_visibility},
@@ -28,57 +35,70 @@ public class PostVisibilityProjector {
 
     @EventListener
     @Transactional
-    public void onUserRegistered(UserRegisteredEvent event) {
-        if (alreadyProcessed(event.getEventId(), event.getEventType())) {
+    public void onUserRegistered(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof UserRegisteredEvent event)) {
             return;
         }
-        visibilityRepository.findById(event.getAggregateId())
+        if (alreadyProcessed(envelope.eventId())) {
+            return;
+        }
+        UUID userId = event.userId();
+        visibilityRepository.findById(userId)
                 .orElseGet(() -> visibilityRepository.save(PostAuthorVisibility.builder()
-                        .authorId(event.getAggregateId())
+                        .authorId(userId)
                         .isPrivate(false)
                         .build()));
-        markProcessed(event.getEventId(), event.getEventType());
+        markProcessed(envelope.eventId(), envelope.eventType());
     }
 
     @EventListener
     @Transactional
-    public void onUserPrivacyChanged(UserPrivacyChangedEvent event) {
-        if (alreadyProcessed(event.getEventId(), event.getEventType())) {
+    public void onUserPrivacyChanged(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof UserPrivacyChangedEvent event)) {
             return;
         }
-        PostAuthorVisibility visibility = visibilityRepository.findById(event.getUserId())
-                .orElse(PostAuthorVisibility.builder().authorId(event.getUserId()).build());
+        if (alreadyProcessed(envelope.eventId())) {
+            return;
+        }
+        PostAuthorVisibility visibility = visibilityRepository.findById(event.userId())
+                .orElse(PostAuthorVisibility.builder().authorId(event.userId()).build());
         visibility.setIsPrivate(event.isPrivate());
         visibilityRepository.save(visibility);
-        markProcessed(event.getEventId(), event.getEventType());
+        markProcessed(envelope.eventId(), envelope.eventType());
     }
 
     @EventListener
     @Transactional
-    public void onUserFollowed(UserFollowedEvent event) {
-        if (alreadyProcessed(event.getEventId(), event.getEventType())) {
+    public void onUserFollowed(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof UserFollowedEvent event)) {
             return;
         }
-        if (!accessRepository.existsByViewerIdAndAuthorId(event.getFollowerId(), event.getFollowedId())) {
+        if (alreadyProcessed(envelope.eventId())) {
+            return;
+        }
+        if (!accessRepository.existsByViewerIdAndAuthorId(event.followerId(), event.followedId())) {
             accessRepository.save(ViewerAuthorAccess.builder()
-                    .viewerId(event.getFollowerId())
-                    .authorId(event.getFollowedId())
+                    .viewerId(event.followerId())
+                    .authorId(event.followedId())
                     .build());
         }
-        markProcessed(event.getEventId(), event.getEventType());
+        markProcessed(envelope.eventId(), envelope.eventType());
     }
 
     @EventListener
     @Transactional
-    public void onUserUnfollowed(UserUnfollowedEvent event) {
-        if (alreadyProcessed(event.getEventId(), event.getEventType())) {
+    public void onUserUnfollowed(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof UserUnfollowedEvent event)) {
             return;
         }
-        accessRepository.deleteByViewerIdAndAuthorId(event.getFollowerId(), event.getFollowedId());
-        markProcessed(event.getEventId(), event.getEventType());
+        if (alreadyProcessed(envelope.eventId())) {
+            return;
+        }
+        accessRepository.deleteByViewerIdAndAuthorId(event.followerId(), event.followedId());
+        markProcessed(envelope.eventId(), envelope.eventType());
     }
 
-    private boolean alreadyProcessed(java.util.UUID eventId, String eventType) {
+    private boolean alreadyProcessed(UUID eventId) {
         if (processedEventRepository.existsByEventIdAndConsumer(eventId, CONSUMER)) {
             log.debug("Event {} already processed, skipping", eventId);
             return true;
@@ -86,7 +106,7 @@ public class PostVisibilityProjector {
         return false;
     }
 
-    private void markProcessed(java.util.UUID eventId, String eventType) {
+    private void markProcessed(UUID eventId, String eventType) {
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(eventId)
                 .consumer(CONSUMER)

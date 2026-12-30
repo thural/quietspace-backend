@@ -1,28 +1,16 @@
 package dev.thural.quietspace.core.eventing;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Getter;
-import lombok.Setter;
 
+import java.util.Objects;
 import java.util.UUID;
 
-@Getter
-@Setter
-public class UserPrivacyChangedEvent extends DomainEvent {
+public record UserPrivacyChangedEvent(
+        UUID userId,
+        @JsonProperty("private") boolean isPrivate
+) implements DomainEvent {
 
-    private UUID userId;
-    @JsonProperty("private")
-    private boolean isPrivate;
-
-    public UserPrivacyChangedEvent() {
-        setEventType("UserPrivacyChanged");
-    }
-
-    public UserPrivacyChangedEvent(UUID userId, boolean isPrivate) {
-        this();
-        setAggregateType("User");
-        setAggregateId(userId);
-        this.userId = userId;
-        this.isPrivate = isPrivate;
+    public UserPrivacyChangedEvent {
+        Objects.requireNonNull(userId, "userId is required");
     }
 }

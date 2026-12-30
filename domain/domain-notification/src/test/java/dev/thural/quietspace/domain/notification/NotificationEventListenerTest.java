@@ -1,11 +1,11 @@
 package dev.thural.quietspace.domain.notification;
 
 import dev.thural.quietspace.core.eventing.*;
-import dev.thural.quietspace.infra.mail.EmailEvent;
-import dev.thural.quietspace.infra.mail.EmailEventPublisher;
 import dev.thural.quietspace.domain.notification.dto.NotificationResponse;
 import dev.thural.quietspace.domain.notification.port.NotificationCommentPort;
 import dev.thural.quietspace.domain.notification.port.NotificationPostPort;
+import dev.thural.quietspace.infra.mail.EmailEvent;
+import dev.thural.quietspace.infra.mail.EmailEventPublisher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -16,6 +16,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -47,6 +48,10 @@ class NotificationEventListenerTest {
                 .build();
     }
 
+    private EventEnvelope envelope(DomainEvent payload) {
+        return EventEnvelope.create("Test", UUID.randomUUID(), payload);
+    }
+
     private void stubCommon(Notification notification) {
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(notificationRepository.save(any(Notification.class))).thenReturn(notification);
@@ -59,13 +64,13 @@ class NotificationEventListenerTest {
         var event = new UserRegisteredEvent(UUID.randomUUID(), "user", "u@x.com", "123456");
         stubCommon(saved("FOLLOW_REQUEST"));
 
-        listener.onUserRegistered(event);
+        listener.onUserRegistered(envelope(event));
 
         verify(notificationRepository).save(any(Notification.class));
         verify(emailEventPublisher).publish(any(EmailEvent.class));
         var captor = ArgumentCaptor.forClass(ProcessedEvent.class);
         verify(processedEventRepository).save(captor.capture());
-        org.assertj.core.api.Assertions.assertThat(captor.getValue().getConsumer()).isEqualTo("notification");
+        assertThat(captor.getValue().getConsumer()).isEqualTo("notification");
     }
 
     @Test
@@ -73,7 +78,7 @@ class NotificationEventListenerTest {
         var event = new UserRegisteredEvent(UUID.randomUUID(), "user", "u@x.com", "123456");
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(true);
 
-        listener.onUserRegistered(event);
+        listener.onUserRegistered(envelope(event));
 
         verify(notificationRepository, never()).save(any(Notification.class));
         verify(emailEventPublisher, never()).publish(any(EmailEvent.class));
@@ -84,7 +89,7 @@ class NotificationEventListenerTest {
         var event = new PostCreatedEvent(UUID.randomUUID(), UUID.randomUUID(), "t", "b");
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
 
-        listener.onPostCreated(event);
+        listener.onPostCreated(envelope(event));
 
         verify(processedEventRepository).save(any());
     }
@@ -97,7 +102,7 @@ class NotificationEventListenerTest {
         stubCommon(saved("COMMENT"));
         when(postPort.findPostOwnerId(postId)).thenReturn(ownerId);
 
-        listener.onCommentCreated(event);
+        listener.onCommentCreated(envelope(event));
 
         verify(postPort, times(2)).findPostOwnerId(postId);
         verify(notificationRepository).save(any(Notification.class));
@@ -112,7 +117,7 @@ class NotificationEventListenerTest {
         stubCommon(saved("POST_REACTION"));
         when(postPort.findPostOwnerId(contentId)).thenReturn(ownerId);
 
-        listener.onReactionAdded(event);
+        listener.onReactionAdded(envelope(event));
 
         verify(postPort, times(2)).findPostOwnerId(contentId);
         verify(notificationRepository).save(any(Notification.class));
@@ -127,7 +132,7 @@ class NotificationEventListenerTest {
         stubCommon(saved("COMMENT_REACTION"));
         when(commentPort.findCommentOwnerId(contentId)).thenReturn(ownerId);
 
-        listener.onReactionAdded(event);
+        listener.onReactionAdded(envelope(event));
 
         verify(commentPort, times(2)).findCommentOwnerId(contentId);
         verify(notificationRepository).save(any(Notification.class));
@@ -138,7 +143,7 @@ class NotificationEventListenerTest {
         var event = new MessageSentEvent(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), "hi");
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
 
-        listener.onMessageSent(event);
+        listener.onMessageSent(envelope(event));
 
         verify(processedEventRepository).save(any());
     }
@@ -148,7 +153,7 @@ class NotificationEventListenerTest {
         var event = new UserFollowedEvent(UUID.randomUUID(), UUID.randomUUID());
         stubCommon(saved("FOLLOW_REQUEST"));
 
-        listener.onUserFollowed(event);
+        listener.onUserFollowed(envelope(event));
 
         verify(notificationRepository).save(any(Notification.class));
         verify(processedEventRepository).save(any());

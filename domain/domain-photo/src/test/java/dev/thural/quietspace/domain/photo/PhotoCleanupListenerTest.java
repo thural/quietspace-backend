@@ -1,8 +1,9 @@
 package dev.thural.quietspace.domain.photo;
 
+import dev.thural.quietspace.core.eventing.EventEnvelope;
 import dev.thural.quietspace.core.eventing.ProcessedEvent;
-import dev.thural.quietspace.core.eventing.UserDeletedEvent;
 import dev.thural.quietspace.core.eventing.ProcessedEventRepository;
+import dev.thural.quietspace.core.eventing.UserDeletedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -12,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.UUID;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -32,24 +34,25 @@ class PhotoCleanupListenerTest {
     @Test
     void onUserDeleted_givenFreshEvent_shouldDeletePhotosAndMarkProcessed() {
         var userId = UUID.randomUUID();
-        var event = new UserDeletedEvent(userId);
-        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
+        var envelope = EventEnvelope.create("User", userId, new UserDeletedEvent(userId));
+        when(processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), "photo-cleanup")).thenReturn(false);
 
-        listener.onUserDeleted(event);
+        listener.onUserDeleted(envelope);
 
         verify(photoRepository).deleteByEntityId(userId);
         var captor = ArgumentCaptor.forClass(ProcessedEvent.class);
         verify(processedEventRepository).save(captor.capture());
-        org.assertj.core.api.Assertions.assertThat(captor.getValue().getConsumer()).isEqualTo("photo-cleanup");
+        assertThat(captor.getValue().getConsumer()).isEqualTo("photo-cleanup");
+        assertThat(captor.getValue().getEventId()).isEqualTo(envelope.eventId());
     }
 
     @Test
     void onUserDeleted_givenAlreadyProcessedEvent_shouldSkipDeletion() {
         var userId = UUID.randomUUID();
-        var event = new UserDeletedEvent(userId);
-        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(true);
+        var envelope = EventEnvelope.create("User", userId, new UserDeletedEvent(userId));
+        when(processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), "photo-cleanup")).thenReturn(true);
 
-        listener.onUserDeleted(event);
+        listener.onUserDeleted(envelope);
 
         verify(photoRepository, never()).deleteByEntityId(any());
         verify(processedEventRepository, never()).save(any());

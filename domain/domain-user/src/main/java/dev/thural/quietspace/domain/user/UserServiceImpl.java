@@ -99,7 +99,7 @@ public class UserServiceImpl implements UserService {
         BeanUtils.copyProperties(request, signedUser.getProfileSettings());
         Boolean isPrivate = signedUser.getProfileSettings().getIsPrivateAccount();
         if (!java.util.Objects.equals(wasPrivate, isPrivate) && isPrivate != null) {
-            eventPublisher.publish(new UserPrivacyChangedEvent(signedUser.getId(), isPrivate));
+            eventPublisher.publish("User", signedUser.getId(), new UserPrivacyChangedEvent(signedUser.getId(), isPrivate));
         }
         return userMapper.toSettingsResponse(signedUser);
     }
@@ -195,7 +195,7 @@ public class UserServiceImpl implements UserService {
         if (!hasAdminRole && !signedUser.getId().equals(userId))
             throw new UnauthorizedException("user denied to delete resource");
         userRepository.deleteById(userId);
-        eventPublisher.publish(new UserDeletedEvent(userId));
+        eventPublisher.publish("User", userId, new UserDeletedEvent(userId));
     }
 
     @Override
@@ -259,7 +259,7 @@ public class UserServiceImpl implements UserService {
                 signedUser.follow(followedUser);
                 followCounter.increment();
             }
-            eventPublisher.publish(new UserFollowedEvent(signedUser.getId(), followedUserId));
+            eventPublisher.publish("User", followedUserId, new UserFollowedEvent(signedUser.getId(), followedUserId));
         });
     }
 
@@ -272,7 +272,7 @@ public class UserServiceImpl implements UserService {
                 throw new CustomErrorException(HttpStatus.BAD_REQUEST, "cannot follow yourself");
             User target = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
             signedUser.follow(target);
-            eventPublisher.publish(new UserFollowedEvent(signedUser.getId(), userId));
+            eventPublisher.publish("User", userId, new UserFollowedEvent(signedUser.getId(), userId));
             followCounter.increment();
         });
     }
@@ -286,7 +286,7 @@ public class UserServiceImpl implements UserService {
                 throw new CustomErrorException(HttpStatus.BAD_REQUEST, "cannot unfollow yourself");
             User target = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
             signedUser.unfollow(target);
-            eventPublisher.publish(new UserUnfollowedEvent(signedUser.getId(), userId));
+            eventPublisher.publish("User", userId, new UserUnfollowedEvent(signedUser.getId(), userId));
             unfollowCounter.increment();
         });
     }
@@ -303,7 +303,7 @@ public class UserServiceImpl implements UserService {
         }
         signedUser.removeFollower(followingUser);
         followingUser.unfollow(signedUser);
-        eventPublisher.publish(new UserUnfollowedEvent(followingUserId, signedUser.getId()));
+        eventPublisher.publish("User", signedUser.getId(), new UserUnfollowedEvent(followingUserId, signedUser.getId()));
     }
 
     @Override

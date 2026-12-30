@@ -1,30 +1,19 @@
 package dev.thural.quietspace.core.eventing;
 
-import lombok.Getter;
-import lombok.Setter;
-
+import java.util.Objects;
 import java.util.UUID;
 
-@Getter
-@Setter
-public class ReactionAddedEvent extends DomainEvent {
+public record ReactionAddedEvent(
+        UUID reactionId,
+        UUID contentId,
+        String contentType,
+        String reactionType,
+        UUID actorId
+) implements DomainEvent {
 
-    private UUID contentId;
-    private String contentType;
-    private String reactionType;
-    private UUID actorId;
-
-    public ReactionAddedEvent() {
-        setEventType("ReactionAdded");
-    }
-
-    public ReactionAddedEvent(UUID reactionId, UUID contentId, String contentType, String reactionType, UUID actorId) {
-        this();
-        setAggregateType("Reaction");
-        setAggregateId(reactionId);
-        this.contentId = contentId;
-        this.contentType = contentType;
-        this.reactionType = reactionType;
-        this.actorId = actorId;
+    public ReactionAddedEvent {
+        Objects.requireNonNull(reactionId, "reactionId is required");
+        Objects.requireNonNull(contentId, "contentId is required");
+        Objects.requireNonNull(actorId, "actorId is required");
     }
 }

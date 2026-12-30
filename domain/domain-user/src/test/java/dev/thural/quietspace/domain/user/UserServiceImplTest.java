@@ -184,10 +184,11 @@ class UserServiceImplTest {
         userService.deleteUserById(userId);
 
         var eventCaptor = org.mockito.ArgumentCaptor.forClass(UserDeletedEvent.class);
-        verify(eventPublisher, times(1)).publish(eventCaptor.capture());
-        assertThat(eventCaptor.getValue().getUserId()).isEqualTo(userId);
-        assertThat(eventCaptor.getValue().getAggregateId()).isEqualTo(userId);
-        assertThat(eventCaptor.getValue().getEventType()).isEqualTo("UserDeleted");
+        verify(eventPublisher, times(1)).publish(
+                org.mockito.ArgumentMatchers.eq("User"),
+                org.mockito.ArgumentMatchers.eq(userId),
+                eventCaptor.capture());
+        assertThat(eventCaptor.getValue().userId()).isEqualTo(userId);
     }
 
     @Test
@@ -393,10 +394,13 @@ class UserServiceImplTest {
 
         userService.saveProfileSettings(request);
 
-        verify(eventPublisher).publish(argThat(event ->
-                event instanceof dev.thural.quietspace.core.eventing.UserPrivacyChangedEvent changed
-                        && changed.getUserId().equals(user.getId())
-                        && changed.isPrivate()));
+        verify(eventPublisher).publish(
+                org.mockito.ArgumentMatchers.eq("User"),
+                org.mockito.ArgumentMatchers.eq(user.getId()),
+                argThat(event ->
+                        event instanceof dev.thural.quietspace.core.eventing.UserPrivacyChangedEvent changed
+                                && changed.userId().equals(user.getId())
+                                && changed.isPrivate()));
     }
 
     @Test
@@ -411,7 +415,7 @@ class UserServiceImplTest {
 
         userService.saveProfileSettings(request);
 
-        verify(eventPublisher, never()).publish(any());
+        verify(eventPublisher, never()).publish(anyString(), any(), any());
     }
 
     @Test
@@ -473,10 +477,13 @@ class UserServiceImplTest {
 
         assertThat(signedUser.getFollowings()).doesNotContain(target);
         assertThat(target.getFollowers()).doesNotContain(signedUser);
-        verify(eventPublisher).publish(argThat(event ->
-                event instanceof dev.thural.quietspace.core.eventing.UserUnfollowedEvent unfollowed
-                        && unfollowed.getFollowerId().equals(signedUser.getId())
-                        && unfollowed.getFollowedId().equals(target.getId())));
+        verify(eventPublisher).publish(
+                org.mockito.ArgumentMatchers.eq("User"),
+                org.mockito.ArgumentMatchers.eq(target.getId()),
+                argThat(event ->
+                        event instanceof dev.thural.quietspace.core.eventing.UserUnfollowedEvent unfollowed
+                                && unfollowed.followerId().equals(signedUser.getId())
+                                && unfollowed.followedId().equals(target.getId())));
     }
 
     @Test

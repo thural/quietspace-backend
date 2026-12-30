@@ -52,6 +52,7 @@ Core modules provide shared infrastructure and cross-cutting concerns. They have
 | Event | Aggregate | Payload |
 |-------|-----------|---------|
 | `UserRegisteredEvent` | User | userId, username, email, activationCode |
+| `UserDeletedEvent` | User | userId |
 | `PostCreatedEvent` | Post | postId, authorId, title, text |
 | `CommentCreatedEvent` | Comment | commentId, postId, authorId, text |
 | `ReactionAddedEvent` | Reaction | reactionId, contentId, contentType, reactionType, actorId |
@@ -64,9 +65,10 @@ Core modules provide shared infrastructure and cross-cutting concerns. They have
 ### Event Infrastructure
 | Class | Purpose |
 |-------|---------|
-| `DomainEvent` | Abstract base (eventId, timestamp, aggregateType, aggregateId, eventType) |
-| `EventSerializer` | Jackson-based JSON serialization |
-| `TransactionalEventPublisher` | Persists events to outbox within same transaction |
+| `DomainEvent` | Sealed interface over immutable event payload records |
+| `EventEnvelope` | Immutable record carrying eventId, occurredAt, aggregateType, aggregateId, eventType, payload |
+| `EventSerializer` | Flat-JSON serialization with legacy-compatible decoding and unknown-type rejection |
+| `TransactionalEventPublisher` | Builds an envelope and persists events to outbox within same transaction |
 | `OutboxEvent` | JPA entity for outbox table |
 | `OutboxEventRepository` | Spring Data repository for outbox polling |
 | `ProcessedEvent` | Idempotency tracking entity |
@@ -174,7 +176,7 @@ Core modules provide shared infrastructure and cross-cutting concerns. They have
 5. Wire in `app/quietspace-app` if needed
 
 ### Adding a New Domain Event
-1. Create event class in `core-shared` extending `DomainEvent`
-2. Add serialization test in `core-shared:EventSerializerTest`
-3. Publisher: inject `TransactionalEventPublisher` and call `publish(event)`
-4. Consumer: implement `@EventListener` in domain module with idempotency check
+1. Create an immutable record in `core-eventing` implementing the sealed `DomainEvent` interface and add it to the `permits` list
+2. Add exhaustive event-type mapping and a serialization test in `EventSerializerTest`
+3. Publisher: inject `TransactionalEventPublisher` and call `publish(aggregateType, aggregateId, payload)`
+4. Consumer: implement `@EventListener` accepting `EventEnvelope` in the domain module with idempotency check

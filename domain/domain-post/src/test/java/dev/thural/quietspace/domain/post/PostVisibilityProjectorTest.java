@@ -1,6 +1,12 @@
 package dev.thural.quietspace.domain.post;
 
-import dev.thural.quietspace.core.eventing.*;
+import dev.thural.quietspace.core.eventing.EventEnvelope;
+import dev.thural.quietspace.core.eventing.ProcessedEvent;
+import dev.thural.quietspace.core.eventing.ProcessedEventRepository;
+import dev.thural.quietspace.core.eventing.UserFollowedEvent;
+import dev.thural.quietspace.core.eventing.UserPrivacyChangedEvent;
+import dev.thural.quietspace.core.eventing.UserRegisteredEvent;
+import dev.thural.quietspace.core.eventing.UserUnfollowedEvent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -31,11 +37,12 @@ class PostVisibilityProjectorTest {
     @Test
     void onUserRegistered_shouldInsertDefaultPublicRow() {
         UUID userId = UUID.randomUUID();
-        var event = new UserRegisteredEvent(userId, "u", "u@test.com", "123456");
+        var envelope = EventEnvelope.create("User", userId,
+                new UserRegisteredEvent(userId, "u", "u@test.com", "123456"));
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(visibilityRepository.findById(userId)).thenReturn(Optional.empty());
 
-        projector.onUserRegistered(event);
+        projector.onUserRegistered(envelope);
 
         var captor = ArgumentCaptor.forClass(PostAuthorVisibility.class);
         verify(visibilityRepository).save(captor.capture());
@@ -50,11 +57,12 @@ class PostVisibilityProjectorTest {
     @Test
     void onUserPrivacyChanged_shouldUpsertRow() {
         UUID userId = UUID.randomUUID();
-        var event = new UserPrivacyChangedEvent(userId, true);
+        var envelope = EventEnvelope.create("User", userId,
+                new UserPrivacyChangedEvent(userId, true));
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(visibilityRepository.findById(userId)).thenReturn(Optional.empty());
 
-        projector.onUserPrivacyChanged(event);
+        projector.onUserPrivacyChanged(envelope);
 
         var captor = ArgumentCaptor.forClass(PostAuthorVisibility.class);
         verify(visibilityRepository).save(captor.capture());
@@ -65,11 +73,12 @@ class PostVisibilityProjectorTest {
     void onUserFollowed_shouldInsertAccessEdge() {
         UUID followerId = UUID.randomUUID();
         UUID followedId = UUID.randomUUID();
-        var event = new UserFollowedEvent(followerId, followedId);
+        var envelope = EventEnvelope.create("User", followedId,
+                new UserFollowedEvent(followerId, followedId));
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(accessRepository.existsByViewerIdAndAuthorId(followerId, followedId)).thenReturn(false);
 
-        projector.onUserFollowed(event);
+        projector.onUserFollowed(envelope);
 
         verify(accessRepository).save(any(ViewerAuthorAccess.class));
     }
@@ -78,11 +87,12 @@ class PostVisibilityProjectorTest {
     void onUserFollowed_givenExistingEdge_shouldNotDuplicate() {
         UUID followerId = UUID.randomUUID();
         UUID followedId = UUID.randomUUID();
-        var event = new UserFollowedEvent(followerId, followedId);
+        var envelope = EventEnvelope.create("User", followedId,
+                new UserFollowedEvent(followerId, followedId));
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(accessRepository.existsByViewerIdAndAuthorId(followerId, followedId)).thenReturn(true);
 
-        projector.onUserFollowed(event);
+        projector.onUserFollowed(envelope);
 
         verify(accessRepository, never()).save(any());
     }
@@ -91,10 +101,11 @@ class PostVisibilityProjectorTest {
     void onUserUnfollowed_shouldDeleteAccessEdge() {
         UUID followerId = UUID.randomUUID();
         UUID followedId = UUID.randomUUID();
-        var event = new UserUnfollowedEvent(followerId, followedId);
+        var envelope = EventEnvelope.create("User", followedId,
+                new UserUnfollowedEvent(followerId, followedId));
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
 
-        projector.onUserUnfollowed(event);
+        projector.onUserUnfollowed(envelope);
 
         verify(accessRepository).deleteByViewerIdAndAuthorId(followerId, followedId);
     }
@@ -102,10 +113,11 @@ class PostVisibilityProjectorTest {
     @Test
     void onEvent_givenAlreadyProcessed_shouldSkip() {
         UUID userId = UUID.randomUUID();
-        var event = new UserPrivacyChangedEvent(userId, true);
+        var envelope = EventEnvelope.create("User", userId,
+                new UserPrivacyChangedEvent(userId, true));
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(true);
 
-        projector.onUserPrivacyChanged(event);
+        projector.onUserPrivacyChanged(envelope);
 
         verify(visibilityRepository, never()).findById(any());
         verify(visibilityRepository, never()).save(any());

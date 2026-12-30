@@ -93,7 +93,7 @@ public class AuthService {
         String activationCode = generateAndSaveActivationToken(savedUser);
 
         // Publish domain event for async notification handling
-        eventPublisher.publish(new UserRegisteredEvent(
+        eventPublisher.publish("User", savedUser.getId(), new UserRegisteredEvent(
                 savedUser.getId(),
                 savedUser.getUsername(),
                 savedUser.getEmail(),
@@ -198,7 +198,7 @@ public class AuthService {
         String newActivationCode = generateAndSaveActivationToken(user);
 
         // Publish domain event for async notification handling
-        eventPublisher.publish(new UserRegisteredEvent(
+        eventPublisher.publish("User", user.getId(), new UserRegisteredEvent(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail(),

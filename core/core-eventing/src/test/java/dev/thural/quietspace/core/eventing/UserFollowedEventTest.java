@@ -9,21 +9,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 class UserFollowedEventTest {
 
     @Test
-    void defaultConstructor_setsEventType() {
-        var event = new UserFollowedEvent();
-        assertThat(event.getEventType()).isEqualTo("UserFollowed");
-    }
-
-    @Test
-    void fullConstructor_setsAllFields() {
+    void record_exposesParticipantIds() {
         var followerId = UUID.randomUUID();
         var followedId = UUID.randomUUID();
         var event = new UserFollowedEvent(followerId, followedId);
 
-        assertThat(event.getEventType()).isEqualTo("UserFollowed");
-        assertThat(event.getAggregateType()).isEqualTo("User");
-        assertThat(event.getAggregateId()).isEqualTo(followedId);
-        assertThat(event.getFollowerId()).isEqualTo(followerId);
-        assertThat(event.getFollowedId()).isEqualTo(followedId);
+        assertThat(event.followerId()).isEqualTo(followerId);
+        assertThat(event.followedId()).isEqualTo(followedId);
+        assertThat(event).isEqualTo(new UserFollowedEvent(followerId, followedId));
     }
 }

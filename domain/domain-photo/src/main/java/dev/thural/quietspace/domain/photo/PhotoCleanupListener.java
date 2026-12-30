@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.photo;
 
+import dev.thural.quietspace.core.eventing.EventEnvelope;
 import dev.thural.quietspace.core.eventing.ProcessedEvent;
 import dev.thural.quietspace.core.eventing.ProcessedEventRepository;
 import dev.thural.quietspace.core.eventing.UserDeletedEvent;
@@ -29,17 +30,20 @@ public class PhotoCleanupListener {
 
     @EventListener
     @Transactional
-    public void onUserDeleted(UserDeletedEvent event) {
-        if (processedEventRepository.existsByEventIdAndConsumer(event.getEventId(), CONSUMER)) {
-            log.debug("Event {} already processed, skipping", event.getEventId());
+    public void onUserDeleted(EventEnvelope envelope) {
+        if (!(envelope.payload() instanceof UserDeletedEvent event)) {
             return;
         }
-        log.info("Processing UserDeletedEvent for user {}", event.getAggregateId());
-        photoRepository.deleteByEntityId(event.getUserId());
+        if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), CONSUMER)) {
+            log.debug("Event {} already processed, skipping", envelope.eventId());
+            return;
+        }
+        log.info("Processing UserDeletedEvent for user {}", event.userId());
+        photoRepository.deleteByEntityId(event.userId());
         processedEventRepository.save(ProcessedEvent.builder()
-                .eventId(event.getEventId())
+                .eventId(envelope.eventId())
                 .consumer(CONSUMER)
-                .eventType(event.getEventType())
+                .eventType(envelope.eventType())
                 .processedAt(java.time.OffsetDateTime.now())
                 .build());
     }

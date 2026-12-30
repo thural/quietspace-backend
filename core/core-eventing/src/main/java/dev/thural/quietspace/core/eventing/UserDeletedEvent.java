@@ -1,24 +1,11 @@
 package dev.thural.quietspace.core.eventing;
 
-import lombok.Getter;
-import lombok.Setter;
-
+import java.util.Objects;
 import java.util.UUID;
 
-@Getter
-@Setter
-public class UserDeletedEvent extends DomainEvent {
+public record UserDeletedEvent(UUID userId) implements DomainEvent {
 
-    private UUID userId;
-
-    public UserDeletedEvent() {
-        setEventType("UserDeleted");
-    }
-
-    public UserDeletedEvent(UUID userId) {
-        this();
-        setAggregateType("User");
-        setAggregateId(userId);
-        this.userId = userId;
+    public UserDeletedEvent {
+        Objects.requireNonNull(userId, "userId is required");
     }
 }

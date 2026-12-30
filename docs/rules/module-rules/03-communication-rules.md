@@ -30,10 +30,10 @@
 
 ## 4. Domain event rules (ADR 003, `events.md`)
 
-- **All event classes live in `core-shared/event/`** extending `DomainEvent` (`eventId`, `timestamp`, `aggregateType`, `aggregateId`, `eventType`). Never define domain events inside domain modules.
-- **Publish via `TransactionalEventPublisher` in the same transaction as the aggregate change.** Never publish after commit manually, never call another module's service/listener directly.
+- **All domain event payloads live in `core-eventing`**: `DomainEvent` is a sealed interface and each event is an immutable record carrying payload fields only. Envelope metadata (`eventId`, `occurredAt`, `aggregateType`, `aggregateId`, `eventType`) lives in `EventEnvelope`. Never define domain events inside domain modules.
+- **Publish via `TransactionalEventPublisher.publish(aggregateType, aggregateId, payload)` in the same transaction as the aggregate change.** Never publish after commit manually, never call another module's service/listener directly.
 - Delivery = outbox table → `@Scheduled` poller → RabbitMQ `domain.events` topic exchange → per-consumer queues + STOMP relay. **At-least-once** semantics.
-- **Every consumer MUST be idempotent:** check `ProcessedEventRepository.existsByEventId(eventId)` first, then process, then save `ProcessedEvent`. Projectors (`PostVisibilityProjector`) follow the same rule.
+- **Every consumer MUST be idempotent:** check `ProcessedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), consumer)` first, then process, then save `ProcessedEvent`. Projectors (`PostVisibilityProjector`) follow the same rule.
 - Eventual-consistency windows are deliberate (ADR 005: privacy/follow propagation is typically sub-second; authors without a visibility row default to public). Do not "fix" by re-adding sync joins.
-- Adding an event: (1) class in `core-shared`, (2) roundtrip test in `EventSerializerTest`, (3) publish from service, (4) `@EventListener` consumer with idempotency, (5) end-to-end test in `app`.
-- Catalog (publisher → consumers): `UserRegisteredEvent`, `PostCreatedEvent`, `CommentCreatedEvent`, `ReactionAddedEvent`, `MessageSentEvent`, `UserFollowedEvent`, `UserUnfollowedEvent`, `UserPrivacyChangedEvent`, `EmailEvent` (via `EmailEventPublisher` → `email.queue`). See `events.md` for payloads/routing keys.
+- Adding an event: (1) record in `core-eventing` permitted by `DomainEvent` plus exhaustive type mapping, (2) roundtrip test in `EventSerializerTest`, (3) publish from service with aggregate metadata, (4) `@EventListener` consumer accepting `EventEnvelope` with idempotency, (5) end-to-end test in `app`.
+- Catalog (publisher → consumers): `UserRegisteredEvent`, `UserDeletedEvent`, `PostCreatedEvent`, `CommentCreatedEvent`, `ReactionAddedEvent`, `MessageSentEvent`, `UserFollowedEvent`, `UserUnfollowedEvent`, `UserPrivacyChangedEvent`, `EmailEvent` (via `EmailEventPublisher` → `email.queue`). See `events.md` for payloads/routing keys.

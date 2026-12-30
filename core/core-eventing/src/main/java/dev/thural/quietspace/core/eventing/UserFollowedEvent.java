@@ -1,26 +1,12 @@
 package dev.thural.quietspace.core.eventing;
 
-import lombok.Getter;
-import lombok.Setter;
-
+import java.util.Objects;
 import java.util.UUID;
 
-@Getter
-@Setter
-public class UserFollowedEvent extends DomainEvent {
+public record UserFollowedEvent(UUID followerId, UUID followedId) implements DomainEvent {
 
-    private UUID followerId;
-    private UUID followedId;
-
-    public UserFollowedEvent() {
-        setEventType("UserFollowed");
-    }
-
-    public UserFollowedEvent(UUID followerId, UUID followedId) {
-        this();
-        setAggregateType("User");
-        setAggregateId(followedId);
-        this.followerId = followerId;
-        this.followedId = followedId;
+    public UserFollowedEvent {
+        Objects.requireNonNull(followerId, "followerId is required");
+        Objects.requireNonNull(followedId, "followedId is required");
     }
 }
