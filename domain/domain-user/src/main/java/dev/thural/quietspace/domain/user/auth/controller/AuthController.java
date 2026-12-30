@@ -1,6 +1,7 @@
 package dev.thural.quietspace.domain.user.auth.controller;
 
-import dev.thural.quietspace.core.shared.model.CustomErrorResponse;
+import dev.thural.quietspace.core.shared.model.ApiProblem;
+import dev.thural.quietspace.core.shared.model.ValidationProblem;
 import dev.thural.quietspace.domain.user.auth.Activated;
 import dev.thural.quietspace.domain.user.auth.ActivationResent;
 import dev.thural.quietspace.domain.user.auth.ActivationResult;
@@ -21,7 +22,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -49,7 +49,7 @@ public class AuthController {
     }
 
     @PostMapping("/activate-account")
-    public ResponseEntity<CustomErrorResponse> confirm(@RequestParam String token) {
+    public ResponseEntity<ApiProblem> confirm(@RequestParam String token) {
         return switch (authService.activateAccount(token)) {
             case Activated ignored -> ResponseEntity.ok().build();
             case InvalidToken ignored -> activationError("invalid token, please try again");
@@ -95,7 +95,7 @@ public class AuthController {
     }
 
     @PostMapping("/resend-code")
-    ResponseEntity<CustomErrorResponse> resendActivationEmail(@RequestParam String email) {
+    ResponseEntity<ApiProblem> resendActivationEmail(@RequestParam String email) {
         return switch (authService.resendActivationToken(email)) {
             case ActivationResent ignored -> ResponseEntity.ok().build();
             case AlreadyActivated ignored -> activationError(
@@ -107,13 +107,9 @@ public class AuthController {
         };
     }
 
-    private ResponseEntity<CustomErrorResponse> activationError(String message) {
+    private ResponseEntity<ApiProblem> activationError(String message) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(CustomErrorResponse.builder()
-                        .status(HttpStatus.BAD_REQUEST.name())
-                        .message(message)
-                        .timestamp(new Date())
-                        .build());
+                .body(ValidationProblem.of(message));
     }
 
 }

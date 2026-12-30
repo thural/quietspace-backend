@@ -19,7 +19,8 @@ Core modules provide shared infrastructure and cross-cutting concerns. They have
 |-------|---------|
 | `BaseEntity` | JPA mapped superclass with UUID id, audit fields, optimistic locking |
 | `BaseResponse` | Standardized API response envelope |
-| `ErrorResponse` | Error detail record (timestamp, status, error, message, path) |
+| `ErrorResponse` | Security-filter error detail record (timestamp, status, error, message, path) |
+| `ApiProblem` | Sealed REST error hierarchy (`ValidationProblem`, `AuthProblem`, `NotFoundProblem`, `ConflictProblem`, `InternalProblem`) with `timestamp/status/code/message` and typed validation errors |
 | `PagingProvider` | Pagination helper with sensible defaults (page=0, size=25, sort=createdAt desc) |
 | `PageUtils` | Static utility for list-to-page conversion |
 | `ImageCompressionUtil` | Thumbnailator-based image compression |
@@ -103,7 +104,7 @@ Core modules provide shared infrastructure and cross-cutting concerns. They have
 ### Public Interfaces
 | Interface | Purpose |
 |-----------|---------|
-| `GlobalExceptionHandler` | Standardized error responses (ProblemDetail + ErrorResponse) |
+| `GlobalExceptionHandler` | Consolidated exception → sealed `ApiProblem` mapping with exhaustive status/variant handling |
 | `HealthController` | `/actuator/health` endpoint |
 
 ### OpenAPI/Swagger

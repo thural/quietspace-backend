@@ -12,8 +12,8 @@ Spring Boot starters (webmvc, security, validation, websocket, data-jpa),
 Shared kernel for the whole platform. Provides cross-cutting types every other
 module builds on:
 
-- JPA auditing base (`BaseEntity`) and API DTO bases (`BaseResponse`,
-  `CustomErrorResponse`, `ErrorResponse`).
+- JPA auditing base (`BaseEntity`) and API models (`BaseResponse`, sealed
+  `ApiProblem` variants, `ErrorResponse`, `FieldValidationError`).
 - RBAC / domain vocabulary enums (`Role`, `Permission`, `StatusType`,
   `ReactionType` with legacy lowercase wire values `like`/`dislike`,
   `EntityType`, `EmailTemplateName`).
@@ -41,7 +41,7 @@ is the contract).
 |---|---|---|
 | `entity/BaseEntity` | `@MappedSuperclass` UUID PK + `@Version` + `createdBy/updatedBy/createDate/updateDate` | Extend for all JPA entities |
 | `model/BaseResponse` | DTO id/version/audit fields | Extend for all `*Response` DTOs |
-| `model/CustomErrorResponse`, `model/ErrorResponse`, `model/FieldValidationError` | REST/security error bodies and typed validation field errors (serialized as legacy single-entry maps) | Built by `core-web` + `core-security` handlers |
+| `model/ApiProblem` sealed interface + `ValidationProblem`, `AuthProblem`, `NotFoundProblem`, `ConflictProblem`, `InternalProblem`; `model/ErrorResponse`; `model/FieldValidationError` | REST API problem bodies (consistent `timestamp/status/code/message`; validation carries typed field errors), security filter error body, and typed validation field errors (serialized as legacy single-entry maps) | Built by `core-web/GlobalExceptionHandler` + `core-security/SecurityErrorHandler` |
 | `enums/Role`, `Permission`, `StatusType`, `ReactionType`, `EntityType`, `EmailTemplateName` | Domain language; `ReactionType` accepts case-insensitive input and emits lowercase wire values | RBAC checks, reaction handling, presence, templates |
 | `exception/*` (12 types: `CustomErrorException`, `CustomDataNotFoundException`, `ActivationTokenException`, `OperationNotPermittedException`, `UnauthenticatedException`, `UnauthorizedException`, `ImageUploadException`, `UnsupportedImageTypeException`, `CustomParameterConstraintException`, `CustomMessagingException`, `CustomSocketException`, `UserNotFoundException`) | Error taxonomy | Thrown by domain services, translated by `GlobalExceptionHandler` |
 | `event/DomainEvent` + 8 concrete events + `EmailEvent` | Event contracts | Published via `TransactionalEventPublisher`, consumed by `domain-notification`, `domain-post.PostVisibilityProjector` |

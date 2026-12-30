@@ -11,10 +11,14 @@ starters (webmvc/actuator/security/rabbitmq/mail/validation/data-jpa/thymeleaf/w
 
 Thin edge module for uniform HTTP behavior:
 
-- Global REST error translation: 17 `@ExceptionHandler`s mapping
-  `JwtException`, `EntityNotFound`, `DataIntegrity`, validation,
-  `BadCredentials`, `AccessDenied` and all `core-shared` custom exceptions →
-  `CustomErrorResponse` with correct `HttpStatus`.
+- Global REST error translation: one consolidated `@ExceptionHandler` covering
+  19 exception types (`JwtException`, `EntityNotFound`, validation,
+  `DataIntegrity`, `BadCredentials`, `AccessDenied`, auth/custom exceptions and
+  mail/image failures) mapped by a single pattern-matching `toProblem` mapper
+  to the sealed `ApiProblem` hierarchy with the exact `HttpStatus`. Every error
+  body has a consistent `{timestamp, status, code, message}` shape;
+  `ValidationProblem` adds typed `errors` entries. Internal/DB/mail failures use
+  safe generic messages and never leak stack traces or storage details.
 - STOMP error bridge: `@MessageExceptionHandler(CustomMessagingException) →
   @SendTo("/error")`.
 - OpenAPI/JWT documentation bootstrap (title/version/contact/license,
@@ -28,7 +32,7 @@ Everything here is external by design (no internal services):
 
 | Type | Consumed as |
 |---|---|
-| `GlobalExceptionHandler` (`@ControllerAdvice`) | Global REST error contract — all services inherit its `CustomErrorResponse` shape |
+| `GlobalExceptionHandler` (`@ControllerAdvice`) | Global REST error contract — sealed `ApiProblem` variants (`ValidationProblem`, `AuthProblem`, `NotFoundProblem`, `ConflictProblem`, `InternalProblem`) |
 | `MessagingExceptionHandler` (`@Controller`) | WS `/error` contract |
 | `OpenApiConfig#customOpenAPI` (`@Configuration`) | Swagger UI bearer-auth documentation |
 | `HealthController` (`GET /health → {"status":"UP"}`) | Public unauthenticated liveness probe |
@@ -36,10 +40,13 @@ Everything here is external by design (no internal services):
 
 ## 3. Internal / Encapsulated logic
 
-None — no helpers, aspects, or private services. Validation responses use the
-typed `FieldValidationError` record (`{field, message}`) which serializes to the
-legacy `{"field":"message"}` map shape; `CustomErrorException` / `CustomErrorResponse`
-carry typed `List<FieldValidationError>` data instead of `Object`.
+No public services. Encapsulated helpers in `GlobalExceptionHandler`: the
+`toProblem(Exception)` mapper, cause-chain traversal for
+`ConstraintViolationException`, and generic message sanitization for
+infrastructure failures. Validation entries are typed `FieldValidationError`
+records (`{field, message}`) that serialize to the legacy
+`{"field":"message"}` map shape; `CustomErrorException` carries typed
+`List<FieldValidationError>` data instead of `Object`.
 
 ## 4. Consumers
 
