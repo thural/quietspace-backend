@@ -1,6 +1,7 @@
 package dev.thural.quietspace.core.messaging.event.listener;
 
-import dev.thural.quietspace.core.messaging.event.message.BaseEvent;
+import dev.thural.quietspace.core.messaging.event.message.UserOffline;
+import dev.thural.quietspace.core.messaging.event.message.UserOnline;
 import dev.thural.quietspace.core.messaging.port.WebSocketUserPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,8 +15,6 @@ import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.security.Principal;
 
-import static dev.thural.quietspace.core.messaging.event.EventType.CONNECT;
-import static dev.thural.quietspace.core.messaging.event.EventType.DISCONNECT;
 import static dev.thural.quietspace.core.shared.enums.StatusType.OFFLINE;
 import static dev.thural.quietspace.core.shared.enums.StatusType.ONLINE;
 
@@ -37,11 +36,14 @@ public class SocketEventListener {
     @EventListener
     void handleWebSocketDisconnect(SessionDisconnectEvent event) {
         String username = extractUsernameFromSocketEvent(event);
+        if (username == null || username.isBlank()) {
+            log.debug("Ignoring disconnect without an authenticated principal");
+            return;
+        }
         log.info("user has disconnected with username: {}", username);
 
         userPort.setOnlineStatus(username, OFFLINE);
-        BaseEvent payload = BaseEvent.builder()
-                .message(username).type(DISCONNECT).build();
+        UserOffline payload = new UserOffline(username);
 
         // TODO: send only to followings instead of public
         messageTemplate.convertAndSend("/public", payload);
@@ -50,13 +52,14 @@ public class SocketEventListener {
     @EventListener
     void handleWebSocketConnect(SessionConnectEvent event) {
         String username = extractUsernameFromSocketEvent(event);
+        if (username == null || username.isBlank()) {
+            log.debug("Ignoring connect without an authenticated principal");
+            return;
+        }
         log.info("user has connected with username: {}", username);
 
         userPort.setOnlineStatus(username, ONLINE);
-        BaseEvent payload = BaseEvent.builder()
-                .message(username).type(CONNECT).build();
-
-        log.info("user has connected with username: {}", username);
+        UserOnline payload = new UserOnline(username);
 
         // TODO: send only to followings instead of public
         messageTemplate.convertAndSend("/public", payload);

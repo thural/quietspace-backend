@@ -46,12 +46,12 @@ public class NotificationServiceImpl implements NotificationService {
         if (!notification.getUserId().equals(userId))
             throw new ResourceAccessException("denied access for requested resource");
         if (!notification.getIsSeen()) notification.setIsSeen(true);
-        var event = NotificationEvent.builder()
-                .notificationId(notificationId)
-                .actorId(notification.getActorId())
-                .recipientId(notification.getUserId())
-                .type(SEEN_NOTIFICATION)
-                .build();
+        var event = new NotificationEvent(
+                notificationId,
+                notification.getActorId(),
+                notification.getUserId(),
+                SEEN_NOTIFICATION
+        );
         template.convertAndSendToUser(userId.toString(), NOTIFICATION_EVENT, event);
         int unreadCount = notificationRepository.countByUserIdAndIsSeen(userId, false);
         template.convertAndSendToUser(userId.toString(), UNREAD_COUNT, unreadCount);

@@ -3,7 +3,10 @@ package dev.thural.quietspace.websocket;
 import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.config.TestcontainersConfig;
 import dev.thural.quietspace.shared.util.IntegrationTestHelper;
-import dev.thural.quietspace.domain.message.dto.MessageRequest;
+import dev.thural.quietspace.core.messaging.event.message.ChangeTypingStatus;
+import dev.thural.quietspace.core.messaging.event.message.JoinChat;
+import dev.thural.quietspace.core.messaging.event.message.LeaveChat;
+import dev.thural.quietspace.core.messaging.event.message.SendMessage;
 import dev.thural.quietspace.domain.photo.PhotoService;
 import dev.thural.quietspace.domain.user.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -145,12 +148,10 @@ class WebSocketFlowIT {
             }
         });
 
-        session.send("/app/public/chat", MessageRequest.builder()
-                .chatId(UUID.randomUUID())
-                .senderId(UUID.randomUUID())
-                .recipientId(UUID.randomUUID())
-                .text("Hello from WebSocket test!")
-                .build());
+        session.send("/app/public/chat", new SendMessage(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "Hello from WebSocket test!"));
 
         String result = receivedMessage.get(30, TimeUnit.SECONDS);
         assertThat(result).contains("Hello from WebSocket test!");
@@ -175,12 +176,10 @@ class WebSocketFlowIT {
             }
         });
 
-        user1Session.send("/app/private/chat", MessageRequest.builder()
-                .chatId(chatId)
-                .senderId(user1Id)
-                .recipientId(user2Id)
-                .text("Private message test")
-                .build());
+        user1Session.send("/app/private/chat", new SendMessage(
+                chatId,
+                user2Id,
+                "Private message test"));
 
         String result = user2Received.get(30, TimeUnit.SECONDS);
         assertThat(result).contains("Private message test");
@@ -219,12 +218,10 @@ class WebSocketFlowIT {
             }
         });
 
-        user1Session.send("/app/private/chat", MessageRequest.builder()
-                .chatId(chatId)
-                .senderId(user1Id)
-                .recipientId(user2Id)
-                .text("Message to delete")
-                .build());
+        user1Session.send("/app/private/chat", new SendMessage(
+                chatId,
+                user2Id,
+                "Message to delete"));
 
         String sentJson = messageSent.get(30, TimeUnit.SECONDS);
         String messageId = objectMapper.readTree(sentJson).get("id").asText();
@@ -268,12 +265,10 @@ class WebSocketFlowIT {
             }
         });
 
-        user1Session.send("/app/private/chat", MessageRequest.builder()
-                .chatId(chatId)
-                .senderId(user1Id)
-                .recipientId(user2Id)
-                .text("Message to mark seen")
-                .build());
+        user1Session.send("/app/private/chat", new SendMessage(
+                chatId,
+                user2Id,
+                "Message to mark seen"));
 
         String sentJson = messageSent.get(30, TimeUnit.SECONDS);
         String messageId = objectMapper.readTree(sentJson).get("id").asText();
@@ -311,13 +306,7 @@ class WebSocketFlowIT {
         subscribeWithReceipt(user2Session, "/public/chat", handler);
         subscribeWithReceipt(user1Session, "/public/chat", handler);
 
-        var chatEvent = dev.thural.quietspace.core.messaging.event.message.ChatEvent.builder()
-                .chatId(chatId)
-                .actorId(user1Id)
-                .type(dev.thural.quietspace.core.messaging.event.EventType.LEFT_CHAT)
-                .build();
-
-        user1Session.send("/app/private/chat/leave", chatEvent);
+        user1Session.send("/app/private/chat/leave", new LeaveChat(chatId));
 
         String event = notification.get(30, TimeUnit.SECONDS);
         assertThat(event).contains("LEFT_CHAT");
@@ -350,16 +339,40 @@ class WebSocketFlowIT {
         subscribeWithReceipt(user1Session, "/public/chat", handler);
         subscribeWithReceipt(user2Session, "/public/chat", handler);
 
-        var chatEvent = dev.thural.quietspace.core.messaging.event.message.ChatEvent.builder()
-                .chatId(chatId)
-                .actorId(user1Id)
-                .recipientId(user2Id)
-                .type(dev.thural.quietspace.core.messaging.event.EventType.JOINED_CHAT)
-                .build();
-
-        user1Session.send("/app/private/chat/join", chatEvent);
+        user1Session.send("/app/private/chat/join", new JoinChat(chatId, user2Id));
 
         String event = notification.get(30, TimeUnit.SECONDS);
         assertThat(event).contains("JOINED_CHAT");
+    }
+
+    @Test
+    void typingStatus_shouldBroadcastTypingChanged() throws Exception {
+        StompSession user1Session = connectStomp(user1Jwt);
+        StompSession user2Session = connectStomp(user2Jwt);
+
+        CompletableFuture<String> typingReceived = new CompletableFuture<>();
+
+        subscribeWithReceipt(user2Session, "/private/chat/event", new StompFrameHandler() {
+            @Override
+            public Type getPayloadType(StompHeaders headers) {
+                return byte[].class;
+            }
+
+            @Override
+            public void handleFrame(StompHeaders headers, Object payload) {
+                String json = decodePayload(payload);
+                if (json.contains("TYPING_CHANGED")) {
+                    typingReceived.complete(json);
+                }
+            }
+        });
+
+        user1Session.send("/app/private/chat/typing", new ChangeTypingStatus(chatId, true));
+
+        String event = typingReceived.get(30, TimeUnit.SECONDS);
+        assertThat(event)
+                .contains("TYPING_CHANGED")
+                .contains(user1Id.toString())
+                .contains("isTyping");
     }
 }

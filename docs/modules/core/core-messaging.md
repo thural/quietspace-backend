@@ -30,10 +30,15 @@ Real-time + async messaging backbone:
 - Handshake principal resolution via `core-shared` DIP `WebSocketUserPort`
   (decouples WS infra from `domain-user`).
 - Presence tracking: `SocketEventListener` sets `ONLINE/OFFLINE` via user port and
-  broadcasts `BaseEvent(CONNECT/DISCONNECT)` to `/public`.
-- Versioned WS event DTOs (`BaseEvent`, `ChatEvent`, `NotificationEvent`,
-  `SystemEvent`), `EventType` enum, canonical destination constants
-  (`WebSocketPaths`), STOMP docs via SpringWolf.
+  broadcasts typed `UserOnline`/`UserOffline` records to `/public` (legacy wire
+  fields `type=CONNECT/DISCONNECT` and `message=username` retained).
+- Sealed WebSocket protocol: inbound `ChatCommand` records (`SendMessage`,
+  `DeleteMessage`, `MarkMessageSeen`, `JoinChat`, `LeaveChat`,
+  `ChangeTypingStatus`) are separate from outbound `ChatServerEvent` records
+  (`MessagePosted`, `MessageDeleted`, `MessageSeen`, `MemberJoined`,
+  `MemberLeft`, `TypingChanged`, `CommandRejected`); immutable
+  `NotificationEvent` record, `SystemEvent`, `EventType.SEEN_NOTIFICATION`,
+  canonical destination constants (`WebSocketPaths`), STOMP docs via SpringWolf.
 
 ## 2. External API — consumed by other modules / app / clients
 
@@ -42,11 +47,14 @@ Real-time + async messaging backbone:
 | `RabbitMQConfig` beans (exchanges/queues/template/converter) | Auto-wired messaging topology for email + domain events |
 | `config/WebSocketConfig`, `config/WebSocketSecurityConfig` (incl. `messageAuthorizationManager`, `csrfChannelInterceptor`) | Auto-wired STOMP endpoints, broker, auth rules |
 | `constant/WebSocketPaths` (e.g. `PUBLIC_CHAT`, `PRIVATE_CHAT`, `CHAT_EVENT`, `JOIN/LEAVE/DELETE/SEEN/TYPING`, `SET_ONLINE_STATUS`, `ONLINE_USERS`, `NOTIFICATION_*`, `USER_PUBLIC`, `ERROR_EVENT`, `SYSTEM_EVENT`, `UNREAD_COUNT`) | Canonical destinations subscribed/sent by clients and `domain-chat/message/notification` controllers |
-| `event/EventType` (`CONNECT/DISCONNECT/DELETE_MESSAGE/SEEN_MESSAGE/SEEN_NOTIFICATION/JOINED_CHAT/LEFT_CHAT/EXCEPTION`) | WS lifecycle/domain type discriminator |
-| `event/message/BaseEvent`, `ChatEvent` (`chatId/actorId/messageId/recipientId`), `NotificationEvent` (`actorId/notificationId/recipientId`), `SystemEvent` (`message/severity/type`) | Wire DTOs for WS payloads |
+| `event/EventType` (`SEEN_NOTIFICATION`) | Retained enum discriminator for notification WS events; chat/presence use sealed records |
+| `event/message/ChatCommand` sealed interface (`SendMessage(chatId/recipientId/text)`, `DeleteMessage(messageId)`, `MarkMessageSeen(messageId)`, `JoinChat(chatId/recipientId)`, `LeaveChat(chatId)`, `ChangeTypingStatus(chatId/isTyping)`) | Inbound WS command records; `ChatWebSocketController` derives `actorId` from the authenticated STOMP principal, never from client payload fields |
+| `event/message/ChatServerEvent` sealed interface (`MessagePosted`, `MessageDeleted`, `MessageSeen`, `MemberJoined`, `MemberLeft`, `TypingChanged`, `CommandRejected(reason, originalPayload)`) | Outbound WS event records with stable `type` discriminator (`MESSAGE_POSTED`, `DELETE_MESSAGE`, `SEEN_MESSAGE`, `JOINED_CHAT`, `LEFT_CHAT`, `TYPING_CHANGED`, `EXCEPTION`); failures are explicit `CommandRejected` variants |
+| `event/message/UserOnline`, `UserOffline` records | Typed presence broadcasts with `username`, legacy `message`, and `type=CONNECT/DISCONNECT` wire fields |
+| `event/message/NotificationEvent` record (`notificationId/actorId/recipientId/type`), `SystemEvent` (`message/severity/type`) | Wire payloads for notification and diagnostic WS events |
 | `model/UserRepresentation` (`username/firstname/lastname/statusType/email`) | WS-facing user DTO |
 | `controller/SystemWebSocketController` (`@MessageMapping("/system/event") → @SendTo("/system/event")`, `@PreAuthorize("isAuthenticated()")`) | Diagnostic echo endpoint |
-| `event/listener/SocketEventListener` side effects | Observable `/public` CONNECT/DISCONNECT presence broadcasts |
+| `event/listener/SocketEventListener` side effects | Observable `/public` `UserOnline`/`UserOffline` presence broadcasts |
 
 ## 3. Internal / Encapsulated logic
 

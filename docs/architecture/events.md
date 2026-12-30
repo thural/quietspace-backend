@@ -274,6 +274,28 @@ types are rejected without requeue.
 - **Heartbeat**: 30s
 - **Message Flow**: Domain event → RabbitMQ → STOMP relay → user's connected node → WebSocket session
 
+#### Sealed chat protocol
+- **Inbound `ChatCommand` (sealed records)**: `SendMessage(chatId, recipientId, text)`,
+  `DeleteMessage(messageId)`, `MarkMessageSeen(messageId)`,
+  `JoinChat(chatId, recipientId)`, `LeaveChat(chatId)`,
+  `ChangeTypingStatus(chatId, isTyping)`. `ChatWebSocketController` derives the
+  acting `actorId` from the authenticated STOMP principal; client-supplied actor
+  fields in legacy payloads are ignored.
+- **Outbound `ChatServerEvent` (sealed records)**: `MessagePosted` (`MESSAGE_POSTED`),
+  `MessageDeleted` (`DELETE_MESSAGE`), `MessageSeen` (`SEEN_MESSAGE`),
+  `MemberJoined` (`JOINED_CHAT`), `MemberLeft` (`LEFT_CHAT`),
+  `TypingChanged` (`TYPING_CHANGED`), and `CommandRejected` (`EXCEPTION`, carrying
+  `reason` and optional original command). Failures never mutate a previously
+  built event.
+- **Destinations**: `ChatServerEventDispatcher` maps `MessagePosted`, `MemberJoined`,
+  `MemberLeft` to `/public/chat`; `MessageDeleted`, `MessageSeen`, `TypingChanged`
+  to `/private/chat/event`; `CommandRejected` to the destination of its original
+  command (or `/_error` when absent).
+- **Presence**: `SocketEventListener` broadcasts typed `UserOnline(username)` /
+  `UserOffline(username)` records to `/public` (wire `type=CONNECT/DISCONNECT`,
+  legacy `message=username` retained). `EventType` is reduced to
+  `SEEN_NOTIFICATION` for `NotificationEvent`.
+
 ---
 
 ## Idempotency Contract
