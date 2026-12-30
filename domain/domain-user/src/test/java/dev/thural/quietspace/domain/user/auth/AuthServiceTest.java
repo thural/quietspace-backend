@@ -5,7 +5,6 @@ import dev.thural.quietspace.domain.user.profile.ProfileSettings;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.core.eventing.TransactionalEventPublisher;
 import dev.thural.quietspace.core.eventing.UserRegisteredEvent;
-import dev.thural.quietspace.core.shared.exception.ActivationTokenException;
 import dev.thural.quietspace.core.shared.exception.UserNotFoundException;
 import dev.thural.quietspace.core.security.port.JwtTokenService;
 import dev.thural.quietspace.domain.user.token.Token;
@@ -182,7 +181,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void activateAccount_givenValidToken_shouldNotThrow() {
+    void activateAccount_givenValidToken_shouldReturnActivated() {
         Token validToken = Token.builder()
                 .token("valid-code")
                 .expireDate(OffsetDateTime.now().plusMinutes(15))
@@ -191,11 +190,32 @@ class AuthServiceTest {
         when(tokenRepository.findByToken("valid-code")).thenReturn(Optional.of(validToken));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        assertDoesNotThrow(() -> authService.activateAccount("valid-code"));
+        ActivationResult result = authService.activateAccount("valid-code");
+
+        assertThat(result).isEqualTo(new Activated());
+        assertThat(user.isEnabled()).isTrue();
+        assertThat(validToken.getValidateDate()).isNotNull();
     }
 
     @Test
-    void activateAccount_givenExpiredToken_shouldResendEmailAndThrow() {
+    void activateAccount_givenAlreadyActivatedAccount_shouldReturnAlreadyActivated() {
+        user.setEnabled(true);
+        Token validToken = Token.builder()
+                .token("used-code")
+                .expireDate(OffsetDateTime.now().plusMinutes(15))
+                .userId(userId)
+                .build();
+        when(tokenRepository.findByToken("used-code")).thenReturn(Optional.of(validToken));
+        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+
+        ActivationResult result = authService.activateAccount("used-code");
+
+        assertThat(result).isEqualTo(new AlreadyActivated());
+        assertThat(validToken.getValidateDate()).isNull();
+    }
+
+    @Test
+    void activateAccount_givenExpiredToken_shouldResendEmailAndReturnExpired() {
         Token expiredToken = Token.builder()
                 .token("expired-code")
                 .expireDate(OffsetDateTime.now().minusMinutes(5))
@@ -204,20 +224,20 @@ class AuthServiceTest {
         when(tokenRepository.findByToken("expired-code")).thenReturn(Optional.of(expiredToken));
         when(userRepository.findById(userId)).thenReturn(Optional.of(user));
 
-        assertThatThrownBy(() -> authService.activateAccount("expired-code"))
-                .isInstanceOf(RuntimeException.class)
-                .hasMessageContaining("expired");
+        ActivationResult result = authService.activateAccount("expired-code");
 
+        assertThat(result).isEqualTo(new Expired());
+        assertThat(user.isEnabled()).isFalse();
         verify(eventPublisher).publish(anyString(), any(), any(UserRegisteredEvent.class));
     }
 
     @Test
-    void activateAccount_givenNonExistentToken_shouldThrowActivationTokenException() {
+    void activateAccount_givenNonExistentToken_shouldReturnInvalidToken() {
         when(tokenRepository.findByToken("bad-code")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> authService.activateAccount("bad-code"))
-                .isInstanceOf(ActivationTokenException.class)
-                .hasMessageContaining("invalid token");
+        ActivationResult result = authService.activateAccount("bad-code");
+
+        assertThat(result).isEqualTo(new InvalidToken());
     }
 
     @Test
@@ -255,7 +275,7 @@ class AuthServiceTest {
     }
 
     @Test
-    void refreshToken_givenValidToken_shouldReturnNewAccessToken() {
+    void refreshToken_givenValidToken_shouldReturnTokenRefreshed() {
         when(jwtTokenService.extractUsername("valid-refresh-token")).thenReturn("testuser");
         when(jwtTokenService.isTokenValid("valid-refresh-token", user)).thenReturn(true);
         when(jwtTokenService.generateToken(any(), any(User.class))).thenReturn("new-access-token");
@@ -265,28 +285,91 @@ class AuthServiceTest {
         when(tokenRepository.findByJti("jti-123")).thenReturn(Optional.empty());
         when(userRepository.findUserByUsername("testuser")).thenReturn(Optional.of(user));
 
-        AuthResponse response = authService.refreshToken("Bearer valid-refresh-token");
+        TokenRefreshResult result = authService.refreshToken("Bearer valid-refresh-token");
 
-        assertThat(response.getAccessToken()).isEqualTo("new-access-token");
-        assertThat(response.getMessage()).contains("refreshed");
+        assertThat(result).isInstanceOfSatisfying(TokenRefreshed.class, refreshed -> {
+            assertThat(refreshed.accessToken()).isEqualTo("new-access-token");
+            assertThat(refreshed.refreshToken()).isEqualTo("new-refresh-token");
+            assertThat(refreshed.refreshTokenId()).isEqualTo("jti-123");
+            assertThat(refreshed.userId()).isEqualTo(userId.toString());
+        });
     }
 
     @Test
-    void refreshToken_givenBlacklistedToken_shouldReturnFailure() {
+    void refreshToken_givenBlacklistedToken_shouldReturnRefreshRejectedBlacklisted() {
         when(tokenRepository.existsByToken("blacklisted-token")).thenReturn(true);
 
-        AuthResponse response = authService.refreshToken("Bearer blacklisted-token");
+        TokenRefreshResult result = authService.refreshToken("Bearer blacklisted-token");
 
-        assertThat(response.getMessage()).contains("failed");
-        assertThat(response.getAccessToken()).isNull();
+        assertThat(result).isEqualTo(new RefreshRejected(RejectionReason.BLACKLISTED));
     }
 
     @Test
-    void refreshToken_givenNonBearerHeader_shouldReturnFailure() {
-        AuthResponse response = authService.refreshToken("InvalidHeader");
+    void refreshToken_givenNonBearerHeader_shouldReturnRefreshRejectedMissingHeader() {
+        TokenRefreshResult result = authService.refreshToken("InvalidHeader");
 
-        assertThat(response.getMessage()).contains("failed");
-        assertThat(response.getAccessToken()).isNull();
+        assertThat(result).isEqualTo(new RefreshRejected(RejectionReason.MISSING_HEADER));
+    }
+
+    @Test
+    void refreshToken_givenNullHeader_shouldReturnRefreshRejectedMissingHeader() {
+        TokenRefreshResult result = authService.refreshToken(null);
+
+        assertThat(result).isEqualTo(new RefreshRejected(RejectionReason.MISSING_HEADER));
+    }
+
+    @Test
+    void refreshToken_givenBlankToken_shouldReturnRefreshRejectedInvalid() {
+        TokenRefreshResult result = authService.refreshToken("Bearer ");
+
+        assertThat(result).isEqualTo(new RefreshRejected(RejectionReason.INVALID));
+    }
+
+    @Test
+    void refreshToken_givenUnparseableToken_shouldReturnRefreshRejectedInvalid() {
+        when(tokenRepository.existsByToken("bad-token")).thenReturn(false);
+        when(jwtTokenService.extractUsername("bad-token")).thenThrow(new RuntimeException("malformed"));
+        when(jwtTokenService.isTokenExpired("bad-token")).thenReturn(false);
+
+        TokenRefreshResult result = authService.refreshToken("Bearer bad-token");
+
+        assertThat(result).isEqualTo(new RefreshRejected(RejectionReason.INVALID));
+        verify(auditService).logEvent(eq("TOKEN_REFRESH_FAILED"), anyString(), anyString());
+    }
+
+    @Test
+    void refreshToken_givenExpiredToken_shouldReturnRefreshRejectedExpired() {
+        when(tokenRepository.existsByToken("expired-token")).thenReturn(false);
+        when(jwtTokenService.extractUsername("expired-token")).thenReturn("testuser");
+        when(userRepository.findUserByUsername("testuser")).thenReturn(Optional.of(user));
+        when(jwtTokenService.isTokenValid("expired-token", user)).thenReturn(false);
+        when(jwtTokenService.isTokenExpired("expired-token")).thenReturn(true);
+
+        TokenRefreshResult result = authService.refreshToken("Bearer expired-token");
+
+        assertThat(result).isEqualTo(new RefreshRejected(RejectionReason.EXPIRED));
+        verify(auditService).logEvent(eq("TOKEN_REFRESH_FAILED"), eq("testuser"), anyString());
+    }
+
+    @Test
+    void refreshToken_givenReusedToken_shouldReturnRefreshRejectedReplayDetected() {
+        Token usedToken = Token.builder()
+                .token("used-token")
+                .jti("jti-used")
+                .used(true)
+                .build();
+        when(tokenRepository.existsByToken("used-token")).thenReturn(false);
+        when(jwtTokenService.extractUsername("used-token")).thenReturn("testuser");
+        when(userRepository.findUserByUsername("testuser")).thenReturn(Optional.of(user));
+        when(jwtTokenService.isTokenValid("used-token", user)).thenReturn(true);
+        when(jwtTokenService.extractJti("used-token")).thenReturn("jti-used");
+        when(tokenRepository.findByJti("jti-used")).thenReturn(Optional.of(usedToken));
+
+        TokenRefreshResult result = authService.refreshToken("Bearer used-token");
+
+        assertThat(result).isEqualTo(new RefreshRejected(RejectionReason.REPLAY_DETECTED));
+        verify(auditService).logEvent(eq("TOKEN_REPLAY_DETECTED"), eq("testuser"), anyString());
+        verify(jwtTokenService, never()).generateToken(any(), any(User.class));
     }
 
     @Test
@@ -310,21 +393,22 @@ class AuthServiceTest {
     }
 
     @Test
-    void resendActivationToken_givenEnabledAccount_shouldThrow() {
+    void resendActivationToken_givenEnabledAccount_shouldReturnAlreadyActivated() {
         user.setEnabled(true);
         when(userRepository.findUserEntityByEmail("test@example.com")).thenReturn(Optional.of(user));
 
-        assertThatThrownBy(() -> authService.resendActivationToken("test@example.com"))
-                .isInstanceOf(ActivationTokenException.class)
-                .hasMessageContaining("already been activated");
+        ActivationResult result = authService.resendActivationToken("test@example.com");
+
+        assertThat(result).isEqualTo(new AlreadyActivated());
     }
 
     @Test
     void resendActivationToken_givenDisabledAccount_shouldResendEmail() {
         when(userRepository.findUserEntityByEmail("test@example.com")).thenReturn(Optional.of(user));
 
-        authService.resendActivationToken("test@example.com");
+        ActivationResult result = authService.resendActivationToken("test@example.com");
 
+        assertThat(result).isEqualTo(new ActivationResent());
         verify(eventPublisher).publish(anyString(), any(), any(UserRegisteredEvent.class));
     }
 

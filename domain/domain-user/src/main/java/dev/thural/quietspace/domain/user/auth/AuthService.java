@@ -3,7 +3,6 @@ package dev.thural.quietspace.domain.user.auth;
 import dev.thural.quietspace.core.shared.enums.StatusType;
 import dev.thural.quietspace.core.eventing.TransactionalEventPublisher;
 import dev.thural.quietspace.core.eventing.UserRegisteredEvent;
-import dev.thural.quietspace.core.shared.exception.ActivationTokenException;
 import dev.thural.quietspace.core.shared.exception.CustomErrorException;
 import dev.thural.quietspace.core.shared.exception.UserNotFoundException;
 import dev.thural.quietspace.core.security.port.JwtTokenService;
@@ -149,21 +148,27 @@ public class AuthService {
     }
 
     @Transactional
-    public void activateAccount(String token) {
-        Token existingToken = tokenRepository.findByToken(token)
-                .orElseThrow(() -> new ActivationTokenException("invalid token, please try again"));
-
-        if (OffsetDateTime.now().isAfter(existingToken.getExpireDate())) {
-            User expiredUser = userRepository.findById(existingToken.getUserId())
-                    .orElseThrow(UserNotFoundException::new);
-            sendValidationEmail(expiredUser);
-            throw new RuntimeException("activation token has expired... a new token has been sent");
+    public ActivationResult activateAccount(String token) {
+        Token existingToken = tokenRepository.findByToken(token).orElse(null);
+        if (existingToken == null) {
+            return new InvalidToken();
         }
 
-        User user = userRepository.findById(existingToken.getUserId()).orElseThrow(UserNotFoundException::new);
+        User user = userRepository.findById(existingToken.getUserId())
+                .orElseThrow(UserNotFoundException::new);
+        if (user.isEnabled()) {
+            return new AlreadyActivated();
+        }
+
+        if (OffsetDateTime.now().isAfter(existingToken.getExpireDate())) {
+            sendValidationEmail(user);
+            return new Expired();
+        }
+
         user.setEnabled(true);
         existingToken.setValidateDate(OffsetDateTime.now());
         auditService.logAccountActivation(user.getEmail());
+        return new Activated();
     }
 
     @Transactional
@@ -240,33 +245,50 @@ public class AuthService {
                 .build());
     }
 
-    public AuthResponse refreshToken(String authHeader) {
-        String refreshToken = authHeader.substring(7);
-
-        AuthResponse authResponse = AuthResponse.builder()
-                .refreshToken(refreshToken)
-                .message("token refresh was failed")
-                .build();
-
-        if (!StringUtils.hasText(authHeader) || !authHeader.startsWith("Bearer ")) return authResponse;
-        if (tokenRepository.existsByToken(refreshToken)) return authResponse;
-
-        String username = jwtTokenService.extractUsername(refreshToken);
-        if (username == null) return authResponse;
-
-        User user = userRepository.findUserByUsername(username).orElseThrow(UserNotFoundException::new);
-        if (!jwtTokenService.isTokenValid(refreshToken, user)) {
-            auditService.logEvent("TOKEN_REFRESH_FAILED", username, "invalid or expired refresh token");
-            return authResponse;
+    public TokenRefreshResult refreshToken(String authHeader) {
+        if (!StringUtils.hasText(authHeader) || !authHeader.startsWith("Bearer ")) {
+            return new RefreshRejected(RejectionReason.MISSING_HEADER);
         }
 
-        String jti = jwtTokenService.extractJti(refreshToken);
+        String refreshToken = authHeader.substring(7);
+        if (!StringUtils.hasText(refreshToken)) {
+            return new RefreshRejected(RejectionReason.INVALID);
+        }
+        if (tokenRepository.existsByToken(refreshToken)) {
+            return new RefreshRejected(RejectionReason.BLACKLISTED);
+        }
+
+        String username;
+        try {
+            username = jwtTokenService.extractUsername(refreshToken);
+        } catch (RuntimeException e) {
+            return rejectInvalidOrExpired(refreshToken, "unknown");
+        }
+        if (!StringUtils.hasText(username)) {
+            return new RefreshRejected(RejectionReason.INVALID);
+        }
+
+        var userOptional = userRepository.findUserByUsername(username);
+        if (userOptional.isEmpty()) {
+            return new RefreshRejected(RejectionReason.INVALID);
+        }
+        User user = userOptional.get();
+        if (!jwtTokenService.isTokenValid(refreshToken, user)) {
+            return rejectInvalidOrExpired(refreshToken, username);
+        }
+
+        String jti;
+        try {
+            jti = jwtTokenService.extractJti(refreshToken);
+        } catch (RuntimeException e) {
+            return rejectInvalidOrExpired(refreshToken, username);
+        }
         var storedToken = tokenRepository.findByJti(jti);
 
         if (storedToken.isPresent()) {
             if (storedToken.get().isUsed()) {
                 auditService.logEvent("TOKEN_REPLAY_DETECTED", username, "refresh token replay attack detected");
-                return authResponse;
+                return new RefreshRejected(RejectionReason.REPLAY_DETECTED);
             }
             storedToken.get().setUsed(true);
             tokenRepository.save(storedToken.get());
@@ -284,21 +306,36 @@ public class AuthService {
         auditService.logTokenRefresh(username);
         meterRegistry.counter("auth.token.refresh").increment();
 
-        return AuthResponse.builder()
-                .accessToken(newAccessToken)
-                .refreshToken(newRefreshToken)
-                .refreshTokenId(jwtTokenService.extractJti(newRefreshToken))
-                .message("token was refreshed")
-                .userId(String.valueOf(user.getId()))
-                .build();
+        return new TokenRefreshed(
+                newAccessToken,
+                newRefreshToken,
+                jwtTokenService.extractJti(newRefreshToken),
+                String.valueOf(user.getId())
+        );
     }
 
-    public void resendActivationToken(String email) {
+    private TokenRefreshResult rejectInvalidOrExpired(String refreshToken, String username) {
+        RejectionReason reason;
+        try {
+            reason = jwtTokenService.isTokenExpired(refreshToken)
+                    ? RejectionReason.EXPIRED
+                    : RejectionReason.INVALID;
+        } catch (RuntimeException e) {
+            reason = RejectionReason.INVALID;
+        }
+        auditService.logEvent("TOKEN_REFRESH_FAILED", username, "invalid or expired refresh token");
+        return new RefreshRejected(reason);
+    }
+
+    @Transactional
+    public ActivationResult resendActivationToken(String email) {
         User foundUser = userRepository
                 .findUserEntityByEmail(email).orElseThrow(UserNotFoundException::new);
-        if (foundUser.isEnabled())
-            throw new ActivationTokenException("invalid request: account has already been activated");
+        if (foundUser.isEnabled()) {
+            return new AlreadyActivated();
+        }
         sendValidationEmail(foundUser);
+        return new ActivationResent();
     }
 
     private void setOnlineStatus(StatusType type) {
