@@ -16,8 +16,11 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 
 import java.util.UUID;
 
+import static dev.thural.quietspace.core.messaging.constant.WebSocketPaths.NOTIFICATION_SUBJECT;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -104,8 +107,14 @@ class NotificationEventListenerTest {
 
         listener.onCommentCreated(envelope(event));
 
-        verify(postPort, times(2)).findPostOwnerId(postId);
-        verify(notificationRepository).save(any(Notification.class));
+        verify(postPort, times(1)).findPostOwnerId(postId);
+        var captor = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository).save(captor.capture());
+        assertThat(captor.getValue().getNotificationType()).isEqualTo(NotificationType.COMMENT);
+        assertThat(captor.getValue().getUserId()).isEqualTo(ownerId);
+        assertThat(captor.getValue().getActorId()).isEqualTo(event.authorId());
+        assertThat(captor.getValue().getContentId()).isEqualTo(event.commentId());
+        verify(template).convertAndSendToUser(eq(ownerId.toString()), eq(NOTIFICATION_SUBJECT), any());
     }
 
     @Test
@@ -119,8 +128,12 @@ class NotificationEventListenerTest {
 
         listener.onReactionAdded(envelope(event));
 
-        verify(postPort, times(2)).findPostOwnerId(contentId);
-        verify(notificationRepository).save(any(Notification.class));
+        verify(postPort, times(1)).findPostOwnerId(contentId);
+        var captor = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository).save(captor.capture());
+        assertThat(captor.getValue().getNotificationType()).isEqualTo(NotificationType.POST_REACTION);
+        assertThat(captor.getValue().getUserId()).isEqualTo(ownerId);
+        verify(template).convertAndSendToUser(eq(ownerId.toString()), eq(NOTIFICATION_SUBJECT), any());
     }
 
     @Test
@@ -134,8 +147,44 @@ class NotificationEventListenerTest {
 
         listener.onReactionAdded(envelope(event));
 
-        verify(commentPort, times(2)).findCommentOwnerId(contentId);
-        verify(notificationRepository).save(any(Notification.class));
+        verify(commentPort, times(1)).findCommentOwnerId(contentId);
+        var captor = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository).save(captor.capture());
+        assertThat(captor.getValue().getNotificationType()).isEqualTo(NotificationType.COMMENT_REACTION);
+        assertThat(captor.getValue().getUserId()).isEqualTo(ownerId);
+        verify(template).convertAndSendToUser(eq(ownerId.toString()), eq(NOTIFICATION_SUBJECT), any());
+    }
+
+    @Test
+    void onReactionAdded_givenLegacyBareContentType_shouldResolvePostTarget() {
+        UUID contentId = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        var event = new ReactionAddedEvent(UUID.randomUUID(), contentId,
+                "POST", "like", UUID.randomUUID());
+        stubCommon(saved("POST_REACTION"));
+        when(postPort.findPostOwnerId(contentId)).thenReturn(ownerId);
+
+        listener.onReactionAdded(envelope(event));
+
+        verify(postPort).findPostOwnerId(contentId);
+        var captor = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository).save(captor.capture());
+        assertThat(captor.getValue().getUserId()).isEqualTo(ownerId);
+        assertThat(captor.getValue().getNotificationType()).isEqualTo(NotificationType.POST_REACTION);
+    }
+
+    @Test
+    void onReactionAdded_givenMessageTarget_shouldRejectInsteadOfMisrouting() {
+        var event = new ReactionAddedEvent(UUID.randomUUID(), UUID.randomUUID(),
+                "urn:quietspace:message", "like", UUID.randomUUID());
+        when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
+
+        assertThatThrownBy(() -> listener.onReactionAdded(envelope(event)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Unsupported reaction content target");
+
+        verify(notificationRepository, never()).save(any());
+        verifyNoInteractions(commentPort, postPort, template);
     }
 
     @Test

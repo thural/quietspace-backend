@@ -83,7 +83,14 @@ public class NotificationServiceImpl implements NotificationService {
 
     public void processNotification(NotificationType type, UUID contentId) {
         UUID signedUserId = userPort.currentUserId();
-        UUID recipientId = getRecipientId(type, contentId);
+        ContentTarget target = switch (type) {
+            case COMMENT, REPOST, POST_REACTION -> new PostTarget();
+            case COMMENT_REPLY, COMMENT_REACTION -> new CommentTarget();
+            case FOLLOW_REQUEST -> new UserTarget();
+            case MENTION -> throw new IllegalArgumentException(
+                    "Mention notifications require explicit recipient resolution");
+        };
+        UUID recipientId = getRecipientId(target, contentId, postPort, commentPort);
         userPort.findUsernameById(recipientId);
         var notification = notificationRepository.save(
                 Notification
@@ -106,27 +113,32 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     public void processNotificationByReaction(String type, UUID contentId) {
-        switch (NotificationEventListener.normalizeContentType(type)) {
-            case "urn:quietspace:comment" -> processNotification(COMMENT_REACTION, contentId);
-            case "urn:quietspace:post" -> processNotification(POST_REACTION, contentId);
-            default -> throw new IllegalArgumentException("Unknown entity type: " + type);
-        }
-    }
-
-    private UUID getRecipientId(NotificationType type, UUID contentId) {
-        return switch (type) {
-            case COMMENT, REPOST, POST_REACTION -> getUserIdByPostId(contentId);
-            case COMMENT_REPLY, COMMENT_REACTION -> getUserIdByCommentId(contentId);
-            case FOLLOW_REQUEST -> contentId;
-            default -> throw new RuntimeException("(!) implement mention feature");
+        ContentTarget target = ContentTarget.parse(type);
+        NotificationType notificationType = switch (target) {
+            case PostTarget ignored -> POST_REACTION;
+            case CommentTarget ignored -> COMMENT_REACTION;
+            case MessageTarget ignored ->
+                    throw new IllegalArgumentException("Unsupported reaction content target: " + type);
+            case UserTarget ignored ->
+                    throw new IllegalArgumentException("Unsupported reaction content target: " + type);
         };
+        processNotification(notificationType, contentId);
     }
 
-    private UUID getUserIdByPostId(UUID postId) {
-        return postPort.findPostOwnerId(postId);
-    }
-
-    private UUID getUserIdByCommentId(UUID commentId) {
-        return commentPort.findCommentOwnerId(commentId);
+    /**
+     * Exhaustively resolves the notification recipient for a parsed content
+     * target. Message targets require chat-participant audience resolution and
+     * are rejected until that audience logic exists.
+     */
+    static UUID getRecipientId(ContentTarget target, UUID contentId,
+                               NotificationPostPort postPort,
+                               NotificationCommentPort commentPort) {
+        return switch (target) {
+            case PostTarget ignored -> postPort.findPostOwnerId(contentId);
+            case CommentTarget ignored -> commentPort.findCommentOwnerId(contentId);
+            case UserTarget ignored -> contentId;
+            case MessageTarget ignored -> throw new IllegalArgumentException(
+                    "Message notifications require chat-participant recipient resolution");
+        };
     }
 }

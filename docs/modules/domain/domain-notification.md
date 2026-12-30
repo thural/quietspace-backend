@@ -35,10 +35,16 @@ Cross-domain notification sink:
 | Type | Encapsulated behavior |
 |---|---|
 | `Notification` (`userId/actorId/contentId/isSeen/contentType/notificationType`), `NotificationType` (`FOLLOW_REQUEST,POST_REACTION,COMMENT,MENTION,COMMENT_REACTION,COMMENT_REPLY,REPOST`), `NotificationRepository` (`countByUserIdAndIsSeen`, paged by user/type) | Aggregate + persistence |
-| `NotificationService` / `NotificationServiceImpl` (`handleSeen/processNotification/processByReaction/getAll/getByType/pendingCount`) | Owner resolution via ports, persistence + WS push |
-| `NotificationEventListener` | Event routing + email dispatch, idempotency guard |
+| `NotificationService` / `NotificationServiceImpl` (`handleSeen/processNotification/processByReaction/getAll/getByType/pendingCount`) | Shared exhaustive recipient resolution via ports, persistence + WS push |
+| `ContentTarget` sealed interface (`PostTarget`, `CommentTarget`, `MessageTarget`, `UserTarget` records) + `ContentTarget.parse(String)` | Normalizes canonical URNs and legacy bare enum values (`POST`, `COMMENT`, `MESSAGE`, `USER`) once at the boundary; unknown/blank input throws `IllegalArgumentException` |
+| `NotificationEventListener` | Event routing + email dispatch, idempotency guard, resolves recipient once per reaction/comment event and reuses it for persistence + WS push; message targets are explicitly rejected until chat-participant resolution exists |
+| `NotificationType` (enum) | Label-only notification kind; not a sealed hierarchy |
 | `NotificationMapper` | Entity → `NotificationResponse` |
 | `health/NotificationHealthIndicator` | Actuator health |
+
+### Notification Targeting
+- `ContentTarget.parse(contentUrn)` maps `urn:quietspace:post`, `urn:quietspace:comment`, `urn:quietspace:message`, and `urn:quietspace:user` to their sealed variants; legacy bare enums map to the same variants.
+- Recipient resolution is an exhaustive switch over `ContentTarget`: post targets use `NotificationPostPort`, comment targets use `NotificationCommentPort`, user targets use the content id, and message targets require future chat-participant audience logic (currently rejected explicitly rather than misrouted to `COMMENT`).
 
 ## 4. Events consumed
 

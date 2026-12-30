@@ -123,15 +123,17 @@ public class NotificationEventListener {
             return;
         }
         log.info("Processing CommentCreatedEvent for comment {}", event.commentId());
+        UUID recipientId = NotificationServiceImpl.getRecipientId(
+                new PostTarget(), event.postId(), postPort, commentPort);
         var notification = notificationRepository.save(
                 Notification.builder()
                         .notificationType(NotificationType.COMMENT)
                         .contentId(event.commentId())
                         .actorId(event.authorId())
-                        .userId(getUserIdByPostId(event.postId()))
+                        .userId(recipientId)
                         .build()
         );
-        sendNotification(getUserIdByPostId(event.postId()), notification);
+        sendNotification(recipientId, notification);
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(envelope.eventId())
                 .consumer(CONSUMER)
@@ -151,20 +153,28 @@ public class NotificationEventListener {
             return;
         }
         log.info("Processing ReactionAddedEvent for reaction {}", event.reactionId());
-        NotificationType type = switch (normalizeContentType(event.contentType())) {
-            case "urn:quietspace:comment" -> COMMENT_REACTION;
-            case "urn:quietspace:post" -> POST_REACTION;
-            default -> throw new IllegalArgumentException("Unknown content type: " + event.contentType());
+        ContentTarget target = ContentTarget.parse(event.contentType());
+        NotificationType type = switch (target) {
+            case PostTarget ignored -> POST_REACTION;
+            case CommentTarget ignored -> COMMENT_REACTION;
+            case MessageTarget ignored ->
+                    throw new IllegalArgumentException(
+                            "Unsupported reaction content target: " + event.contentType());
+            case UserTarget ignored ->
+                    throw new IllegalArgumentException(
+                            "Unsupported reaction content target: " + event.contentType());
         };
+        UUID recipientId = NotificationServiceImpl.getRecipientId(
+                target, event.contentId(), postPort, commentPort);
         var notification = notificationRepository.save(
                 Notification.builder()
                         .notificationType(type)
                         .contentId(event.contentId())
                         .actorId(event.actorId())
-                        .userId(getRecipientId(type, event.contentId()))
+                        .userId(recipientId)
                         .build()
         );
-        sendNotification(getRecipientId(toNotificationType(event.contentType()), event.contentId()), notification);
+        sendNotification(recipientId, notification);
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(envelope.eventId())
                 .consumer(CONSUMER)
@@ -176,14 +186,14 @@ public class NotificationEventListener {
     @EventListener
     @Transactional
     public void onMessageSent(EventEnvelope envelope) {
-        if (!(envelope.payload() instanceof MessageSentEvent)) {
+        if (!(envelope.payload() instanceof MessageSentEvent event)) {
             return;
         }
         if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), CONSUMER)) {
             log.debug("Event {} already processed, skipping", envelope.eventId());
             return;
         }
-        log.info("Processing MessageSentEvent for message {}", envelope.aggregateId());
+        log.info("Processing MessageSentEvent for message {}", event.messageId());
         // Note: MessageSentEvent doesn't have recipientId, notification would need to be sent to chat participants
         processedEventRepository.save(ProcessedEvent.builder()
                 .eventId(envelope.eventId())
@@ -233,44 +243,4 @@ public class NotificationEventListener {
         }
     }
 
-    private NotificationType toNotificationType(String entityType) {
-        return switch (normalizeContentType(entityType)) {
-            case "urn:quietspace:post" -> NotificationType.POST_REACTION;
-            case "urn:quietspace:comment" -> NotificationType.COMMENT_REACTION;
-            case "urn:quietspace:message" -> NotificationType.COMMENT;
-            case "urn:quietspace:user" -> NotificationType.FOLLOW_REQUEST;
-            default -> throw new IllegalArgumentException("Unknown entity type: " + entityType);
-        };
-    }
-
-    /**
-     * Maps legacy bare enum payloads (e.g. {@code POST} from in-flight outbox
-     * rows written before the URN migration) to canonical content URNs.
-     */
-    static String normalizeContentType(String contentType) {
-        return switch (contentType) {
-            case "POST" -> "urn:quietspace:post";
-            case "COMMENT" -> "urn:quietspace:comment";
-            case "MESSAGE" -> "urn:quietspace:message";
-            case "USER" -> "urn:quietspace:user";
-            default -> contentType;
-        };
-    }
-
-    private UUID getRecipientId(NotificationType type, UUID contentId) {
-        return switch (type) {
-            case COMMENT, POST_REACTION -> getUserIdByPostId(contentId);
-            case COMMENT_REPLY, COMMENT_REACTION -> getUserIdByCommentId(contentId);
-            case FOLLOW_REQUEST -> contentId;
-            default -> throw new RuntimeException("(!) implement mention feature");
-        };
-    }
-
-    private UUID getUserIdByPostId(UUID postId) {
-        return postPort.findPostOwnerId(postId);
-    }
-
-    private UUID getUserIdByCommentId(UUID commentId) {
-        return commentPort.findCommentOwnerId(commentId);
-    }
 }

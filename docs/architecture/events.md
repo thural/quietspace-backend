@@ -160,7 +160,7 @@ events.
 **Aggregate**: `Reaction` / reaction ID
 **Event type**: `ReactionAdded`
 **Publisher**: `domain-reaction` → `ReactionService.addReaction()`
-**Consumers**: `domain-notification` → reaction notification to content owner
+**Consumers**: `domain-notification` → parses `contentType` once into sealed `ContentTarget` (`PostTarget`/`CommentTarget`; message/user targets rejected explicitly), resolves the content owner once, then persists and pushes the notification
 **Routing Key**: `domain.reaction.added`
 
 ---

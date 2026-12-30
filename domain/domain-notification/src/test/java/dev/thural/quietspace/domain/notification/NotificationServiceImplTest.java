@@ -313,4 +313,55 @@ class NotificationServiceImplTest {
         verify(notificationRepository).save(captor.capture());
         assertThat(captor.getValue().getNotificationType()).isEqualTo(NotificationType.POST_REACTION);
     }
+
+    @Test
+    void processNotificationByReaction_givenLegacyCommentContentType_shouldProcessCommentReaction() {
+        when(userPort.currentUserId()).thenReturn(signedUserId);
+        when(commentPort.findCommentOwnerId(commentId)).thenReturn(commentOwnerId);
+        when(userPort.findUsernameById(any(UUID.class))).thenReturn("someone");
+        when(notificationRepository.save(any(Notification.class))).thenReturn(notification);
+        when(notificationMapper.toResponse(any(Notification.class))).thenReturn(notificationResponse);
+
+        notificationService.processNotificationByReaction("COMMENT", commentId);
+
+        ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository).save(captor.capture());
+        assertThat(captor.getValue().getNotificationType()).isEqualTo(NotificationType.COMMENT_REACTION);
+    }
+
+    @Test
+    void processNotificationByReaction_givenMessageTarget_shouldThrow() {
+        assertThatThrownBy(() ->
+                notificationService.processNotificationByReaction("urn:quietspace:message", postId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Unsupported reaction content target");
+        verifyNoInteractions(notificationRepository, postPort, commentPort);
+    }
+
+    @Test
+    void processNotificationByReaction_givenUnknownContentType_shouldThrow() {
+        assertThatThrownBy(() ->
+                notificationService.processNotificationByReaction("urn:quietspace:article", postId))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Unknown content target");
+        verifyNoInteractions(notificationRepository, postPort, commentPort);
+    }
+
+    @Test
+    void getRecipientId_givenEachContentTarget_shouldResolveExhaustively() {
+        UUID userId = UUID.randomUUID();
+        when(postPort.findPostOwnerId(postId)).thenReturn(postOwnerId);
+        when(commentPort.findCommentOwnerId(commentId)).thenReturn(commentOwnerId);
+
+        assertThat(NotificationServiceImpl.getRecipientId(new PostTarget(), postId, postPort, commentPort))
+                .isEqualTo(postOwnerId);
+        assertThat(NotificationServiceImpl.getRecipientId(new CommentTarget(), commentId, postPort, commentPort))
+                .isEqualTo(commentOwnerId);
+        assertThat(NotificationServiceImpl.getRecipientId(new UserTarget(), userId, postPort, commentPort))
+                .isEqualTo(userId);
+        assertThatThrownBy(() -> NotificationServiceImpl.getRecipientId(
+                new MessageTarget(), postId, postPort, commentPort))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("chat-participant");
+    }
 }
