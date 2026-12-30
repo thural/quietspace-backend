@@ -28,14 +28,15 @@ public class ChatMapper {
     }
 
     public ChatResponse chatEntityToResponse(Chat chat) {
-        return ChatResponse.builder()
-                .id(chat.getId())
-                .userIds(getUserIdsFromChat(chat))
-                .members(getChatMembers(chat))
-                .recentMessage(getLastMessage(chat))
-                .createDate(chat.getCreateDate())
-                .updateDate(chat.getUpdateDate())
-                .build();
+        return new ChatResponse(
+                chat.getId(),
+                null,
+                chat.getCreateDate(),
+                chat.getUpdateDate(),
+                getUserIdsFromChat(chat),
+                getChatMembers(chat),
+                getLastMessage(chat)
+        );
     }
 
     private ChatMessageView getLastMessage(Chat chat) {

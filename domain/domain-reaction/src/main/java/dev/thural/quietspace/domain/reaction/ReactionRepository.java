@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.reaction;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,7 +24,7 @@ public interface ReactionRepository extends JpaRepository<Reaction, UUID> {
 
     Page<Reaction> findAllByUserIdAndContentType(UUID userId, String contentType, Pageable pageable);
 
-    Integer countByContentIdAndReactionType(UUID contentId, String reactionType);
+    Integer countByContentIdAndReactionType(UUID contentId, ReactionType reactionType);
 
-    Page<Reaction> findAllByContentIdAndReactionType(UUID contentId, String reactionType, Pageable pageable);
+    Page<Reaction> findAllByContentIdAndReactionType(UUID contentId, ReactionType reactionType, Pageable pageable);
 }

@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.reaction.repository;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.core.shared.enums.Role;
 import dev.thural.quietspace.domain.post.Post;
 import dev.thural.quietspace.domain.post.PostRepository;
@@ -57,7 +58,7 @@ class ReactionRepositoryTest {
             .userId(null)
             .contentId(null)
             .contentType("urn:quietspace:post")
-            .reactionType("like")
+            .reactionType(ReactionType.LIKE)
             .username(user.getUsername())
             .createDate(OffsetDateTime.now())
             .updateDate(OffsetDateTime.now())
@@ -133,13 +134,13 @@ class ReactionRepositoryTest {
 
     @Test
     void countByContentIdAndLikeType() {
-        long count = reactionRepository.countByContentIdAndReactionType(post.getId(), "like");
+        long count = reactionRepository.countByContentIdAndReactionType(post.getId(), ReactionType.LIKE);
         assertThat(count).isEqualTo(1);
     }
 
     @Test
     void findAllByContentIdAndLikeType() {
-        Page<Reaction> reactions = reactionRepository.findAllByContentIdAndReactionType(post.getId(), "like", null);
+        Page<Reaction> reactions = reactionRepository.findAllByContentIdAndReactionType(post.getId(), ReactionType.LIKE, null);
         assertThat(reactions.toList().size()).isEqualTo(1);
         assertThat(reactions.toList().get(0)).isEqualTo(savedReaction);
     }

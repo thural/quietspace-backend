@@ -14,7 +14,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -85,10 +84,19 @@ class MessageServiceImplTest {
                 .chatId(chat.getId())
                 .build();
 
-        this.messageResponse = new MessageResponse();
-        BeanUtils.copyProperties(message, messageResponse);
-        messageResponse.setSenderId(user.getId());
-        messageResponse.setChatId(chat.getId());
+        this.messageResponse = new MessageResponse(
+                message.getId(),
+                message.getVersion(),
+                message.getCreateDate(),
+                message.getUpdateDate(),
+                chat.getId(),
+                message.getText(),
+                null,
+                message.getIsSeen(),
+                user.getId(),
+                message.getRecipientId(),
+                null
+        );
     }
 
     @Test
@@ -102,8 +110,8 @@ class MessageServiceImplTest {
         MessageResponse savedMessage = messageService.addMessage(messageRequest);
 
         assertThat(savedMessage).isNotNull();
-        assertThat(savedMessage.getSenderId()).isEqualTo(user.getId());
-        assertThat(savedMessage.getChatId()).isEqualTo(chat.getId());
+        assertThat(savedMessage.senderId()).isEqualTo(user.getId());
+        assertThat(savedMessage.chatId()).isEqualTo(chat.getId());
         verify(messageRepository, times(1)).save(any(Message.class));
     }
 

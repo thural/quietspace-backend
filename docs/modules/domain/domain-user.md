@@ -39,7 +39,7 @@
 | `adapter/UserProfileAdapter` | Implements `core-shared.UserProfilePort` (`setProfilePhoto`) | Called by `domain-photo.PhotoServiceImpl` so photo never depends on user |
 | `adapter/WebSocketUserAdapter` | Implements `core-shared.WebSocketUserPort` | Called by `core-messaging` handshake/auth + presence |
 | `adapter/UserNotificationAdapter` | Implements notification-owned `NotificationUserPort` (`currentUserId`, `findUsernameById`) | Called by `domain-notification` |
-| `auth/controller/AuthController` (`api/v1/auth`: register/authenticate/login/activate/signout/logout/refresh/resend-code) + `auth/dto/{AuthRequest,AuthResponse(userId,accessToken,refreshToken,refreshTokenId),LoginRequest,RegistrationRequest,TokenRequest,TokenResponse}` | REST auth; exhaustive mapping of sealed `TokenRefreshResult`/`ActivationResult` (no partial 200 failure payloads) | Public clients |
+| `auth/controller/AuthController` (`api/v1/auth`: register/authenticate/login/activate/signout/logout/refresh/resend-code) + `auth/dto/{AuthRequest,AuthResponse record(userId,accessToken,refreshToken,refreshTokenId,message),LoginRequest,RegistrationRequest,TokenRequest,TokenResponse}` | REST auth; immutable response snapshot; exhaustive mapping of sealed `TokenRefreshResult`/`ActivationResult` (no partial 200 failure payloads) | Public clients |
 | `controller/UserController` (`/api/v1/users`: search/query/get/patch/me/profile/block/online/follow/followers/followings) + `dto/{UserRequest,UserResponse,ProfileSettingsRequest,ProfileSettingsResponse}` | REST users | Authenticated clients |
 | `controller/AdminController` (`/api/v1/admin`: list/disable/delete) | REST admin | `ADMIN` role |
 | `controller/UserWebSocketController` (`SET_ONLINE_STATUS`, `ONLINE_USERS`) | STOMP | WS clients |

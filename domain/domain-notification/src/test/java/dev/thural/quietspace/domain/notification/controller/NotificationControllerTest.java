@@ -60,9 +60,8 @@ class NotificationControllerTest {
 
     @Test
     void getAllNotifications_shouldReturnPage() throws Exception {
-        NotificationResponse response = NotificationResponse.builder()
-                .type(NotificationType.FOLLOW_REQUEST)
-                .build();
+        NotificationResponse response = new NotificationResponse(
+                null, null, null, null, null, null, null, null, NotificationType.FOLLOW_REQUEST);
         when(notificationService.getAllNotifications(any(), any()))
                 .thenReturn(new PageImpl<>(List.of(response)));
 

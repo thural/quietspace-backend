@@ -1,5 +1,6 @@
 package dev.thural.quietspace.core.eventing;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.ObjectMapper;
 
@@ -60,7 +61,7 @@ class EventSerializerTest {
                 envelope("Post", postId, new PostCreatedEvent(postId, userId, "title", "body")),
                 envelope("Comment", UUID.randomUUID(), new CommentCreatedEvent(UUID.randomUUID(), postId, userId, "nice")),
                 envelope("Reaction", UUID.randomUUID(), new ReactionAddedEvent(UUID.randomUUID(), postId,
-                        "urn:quietspace:post", "like", userId)),
+                        "urn:quietspace:post", ReactionType.LIKE, userId)),
                 envelope("Message", UUID.randomUUID(), new MessageSentEvent(UUID.randomUUID(), chatId, userId, "hello"))
         );
 
@@ -139,5 +140,32 @@ class EventSerializerTest {
     private EventEnvelope envelope(String aggregateType, UUID aggregateId, DomainEvent payload) {
         return new EventEnvelope(UUID.randomUUID(), OffsetDateTime.now(), aggregateType, aggregateId,
                 EventTypes.typeOf(payload), payload);
+    }
+
+    @Test
+    void deserialize_givenLegacyReactionType_shouldBindEnumAndSerializeLowercase() {
+        UUID reactionId = UUID.randomUUID();
+        UUID contentId = UUID.randomUUID();
+        UUID actorId = UUID.randomUUID();
+        String json = """
+                {
+                  "eventId": "%s",
+                  "timestamp": "2026-01-01T00:00:00Z",
+                  "aggregateType": "Reaction",
+                  "aggregateId": "%s",
+                  "eventType": "ReactionAdded",
+                  "reactionId": "%s",
+                  "contentId": "%s",
+                  "contentType": "urn:quietspace:post",
+                  "reactionType": "like",
+                  "actorId": "%s"
+                }
+                """.formatted(UUID.randomUUID(), reactionId, reactionId, contentId, actorId);
+
+        EventEnvelope deserialized = serializer.deserialize(json);
+
+        assertThat(deserialized.payload()).isEqualTo(
+                new ReactionAddedEvent(reactionId, contentId, "urn:quietspace:post", ReactionType.LIKE, actorId));
+        assertThat(serializer.serialize(deserialized)).contains("\"reactionType\":\"like\"");
     }
 }

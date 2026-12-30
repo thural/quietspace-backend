@@ -86,7 +86,7 @@ public class IntegrationTestHelper {
                 .andReturn().getResponse().getContentAsString();
 
         AuthResponse authResponse = objectMapper.readValue(responseBody, AuthResponse.class);
-        return authResponse.getAccessToken();
+        return authResponse.accessToken();
     }
 
     public String registerAndLoginAdmin(String email, String password) throws Exception {
@@ -120,6 +120,6 @@ public class IntegrationTestHelper {
                 .andReturn().getResponse().getContentAsString();
 
         AuthResponse authResponse = objectMapper.readValue(responseBody, AuthResponse.class);
-        return authResponse.getAccessToken();
+        return authResponse.accessToken();
     }
 }

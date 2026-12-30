@@ -77,17 +77,14 @@ public class AuthController {
     ResponseEntity<AuthResponse> refreshToken(
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
         return switch (authService.refreshToken(authHeader)) {
-            case TokenRefreshed refreshed -> ResponseEntity.ok(AuthResponse.builder()
-                    .accessToken(refreshed.accessToken())
-                    .refreshToken(refreshed.refreshToken())
-                    .refreshTokenId(refreshed.refreshTokenId())
-                    .userId(refreshed.userId())
-                    .message("token was refreshed")
-                    .build());
+            case TokenRefreshed refreshed -> ResponseEntity.ok(new AuthResponse(
+                    refreshed.accessToken(),
+                    refreshed.refreshToken(),
+                    refreshed.refreshTokenId(),
+                    refreshed.userId(),
+                    "token was refreshed"));
             case RefreshRejected rejected -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(AuthResponse.builder()
-                            .message("token refresh failed")
-                            .build());
+                    .body(new AuthResponse(null, null, null, null, "token refresh failed"));
         };
     }
 

@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.comment;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.comment.dto.CommentRequest;
 import dev.thural.quietspace.domain.comment.dto.CommentResponse;
 import dev.thural.quietspace.domain.reaction.ReactionService;
@@ -60,7 +61,7 @@ public class CommentMapper {
     }
 
     private Integer getLikeCount(UUID commentId) {
-        return Math.toIntExact(reactionQueryPort.countReactions(commentId, "like"));
+        return Math.toIntExact(reactionQueryPort.countReactions(commentId, ReactionType.LIKE));
     }
 
     private ReactionResponse getUserReaction(UUID commentId) {

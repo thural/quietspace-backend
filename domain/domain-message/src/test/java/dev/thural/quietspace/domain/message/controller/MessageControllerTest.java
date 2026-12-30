@@ -91,13 +91,19 @@ class MessageControllerTest {
                 .chat(chat)
                 .senderId(user.getId())
                 .build();
-        this.messageResponse = MessageResponse.builder()
-                .id(UUID.randomUUID())
-                .text("sample text")
-                .chatId(chat.getId())
-                .senderId(user.getId())
-                .senderName(user.getUsername())
-                .build();
+        this.messageResponse = new MessageResponse(
+                UUID.randomUUID(),
+                null,
+                null,
+                null,
+                chat.getId(),
+                "sample text",
+                null,
+                null,
+                user.getId(),
+                null,
+                user.getUsername()
+        );
 
         this.messageRequest = MessageRequest.builder()
                 .chatId(message.getChat().getId())
@@ -115,15 +121,15 @@ class MessageControllerTest {
                         .file(new MockMultipartFile("messageRequest", "", "application/json", objectMapper.writeValueAsString(messageRequest).getBytes(StandardCharsets.UTF_8)))
                         .file(new MockMultipartFile("photoData", "photo.jpg", "image/jpeg", "photo-content".getBytes(StandardCharsets.UTF_8)))
                         .contentType(MediaType.MULTIPART_FORM_DATA))
-                .andExpect(jsonPath("$.senderName", is(messageResponse.getSenderName())))
-                .andExpect(jsonPath("$.text", is(messageResponse.getText())))
-                .andExpect(jsonPath("$.id", is(messageResponse.getId().toString())))
-                .andExpect(jsonPath("$.senderId", is(messageResponse.getSenderId().toString())))
-                .andExpect(jsonPath("$.chatId", is(messageResponse.getChatId().toString())))
+                .andExpect(jsonPath("$.senderName", is(messageResponse.senderName())))
+                .andExpect(jsonPath("$.text", is(messageResponse.text())))
+                .andExpect(jsonPath("$.id", is(messageResponse.id().toString())))
+                .andExpect(jsonPath("$.senderId", is(messageResponse.senderId().toString())))
+                .andExpect(jsonPath("$.chatId", is(messageResponse.chatId().toString())))
                 .andExpect(status().isOk());
 
         verify(messageService).addMessage(messageRequestArgumentCaptor.capture());
-        assertThat(messageResponse.getText()).isEqualTo(messageRequestArgumentCaptor.getValue().getText());
+        assertThat(messageResponse.text()).isEqualTo(messageRequestArgumentCaptor.getValue().getText());
     }
 
     @Test
@@ -133,11 +139,11 @@ class MessageControllerTest {
         mockMvc.perform(multipart(MessageController.MESSAGE_PATH)
                         .file(new MockMultipartFile("messageRequest", "", "application/json", objectMapper.writeValueAsString(messageRequest).getBytes(StandardCharsets.UTF_8)))
                         .contentType(MediaType.MULTIPART_FORM_DATA))
-                .andExpect(jsonPath("$.senderName", is(messageResponse.getSenderName())))
-                .andExpect(jsonPath("$.text", is(messageResponse.getText())))
-                .andExpect(jsonPath("$.id", is(messageResponse.getId().toString())))
-                .andExpect(jsonPath("$.senderId", is(messageResponse.getSenderId().toString())))
-                .andExpect(jsonPath("$.chatId", is(messageResponse.getChatId().toString())))
+                .andExpect(jsonPath("$.senderName", is(messageResponse.senderName())))
+                .andExpect(jsonPath("$.text", is(messageResponse.text())))
+                .andExpect(jsonPath("$.id", is(messageResponse.id().toString())))
+                .andExpect(jsonPath("$.senderId", is(messageResponse.senderId().toString())))
+                .andExpect(jsonPath("$.chatId", is(messageResponse.chatId().toString())))
                 .andExpect(status().isOk());
 
         verify(messageService).addMessage(messageRequestArgumentCaptor.capture());
@@ -161,11 +167,11 @@ class MessageControllerTest {
 
     @Test
     void deleteMessage() throws Exception {
-        mockMvc.perform(delete(MessageController.MESSAGE_PATH + "/" + messageResponse.getId()))
+        mockMvc.perform(delete(MessageController.MESSAGE_PATH + "/" + messageResponse.id()))
                 .andExpect(status().isNoContent());
 
         verify(messageService).deleteMessage(uuidArgumentCaptor.capture());
-        assertThat(messageResponse.getId()).isEqualTo(uuidArgumentCaptor.getValue());
+        assertThat(messageResponse.id()).isEqualTo(uuidArgumentCaptor.getValue());
     }
 
     @Test

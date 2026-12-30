@@ -85,7 +85,7 @@ public class ChatServiceImplTest {
                 .text("hello")
                 .build();
 
-        this.chatResponse = new ChatResponse();
+        this.chatResponse = new ChatResponse(null, null, null, null, null, null, null);
     }
 
     @Test

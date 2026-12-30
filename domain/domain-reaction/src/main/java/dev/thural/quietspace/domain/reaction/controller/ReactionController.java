@@ -1,5 +1,7 @@
 package dev.thural.quietspace.domain.reaction.controller;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
+import dev.thural.quietspace.core.shared.exception.CustomParameterConstraintException;
 import dev.thural.quietspace.domain.notification.NotificationService;
 import dev.thural.quietspace.domain.reaction.ReactionService;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
@@ -69,7 +71,16 @@ public class ReactionController {
 
     @GetMapping("/count")
     ResponseEntity<Integer> countByContentIdAndReactionType(@RequestParam UUID contentId, @RequestParam String type) {
-        return ResponseEntity.ok(reactionService.countByContentIdAndReactionType(contentId, type));
+        return ResponseEntity.ok(reactionService.countByContentIdAndReactionType(
+                contentId, parseReactionType(type)));
+    }
+
+    private ReactionType parseReactionType(String type) {
+        try {
+            return ReactionType.from(type);
+        } catch (IllegalArgumentException e) {
+            throw new CustomParameterConstraintException(e.getMessage());
+        }
     }
 
 }

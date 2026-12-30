@@ -123,11 +123,15 @@ class ChatControllerSliceTest {
                 .text("sample text")
                 .build();
 
-        this.chatResponse = ChatResponse.builder()
-                .id(chat.getId())
-                .members(List.of(userResponse1, userResponse2))
-                .recentMessage(messageResponse)
-                .build();
+        this.chatResponse = new ChatResponse(
+                chat.getId(),
+                null,
+                null,
+                null,
+                null,
+                List.of(userResponse1, userResponse2),
+                messageResponse
+        );
     }
 
     @Test
@@ -138,13 +142,13 @@ class ChatControllerSliceTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id", is(chat.getId().toString())))
                 .andExpect(jsonPath("$.recentMessage.text", is(messageResponse.getText())))
-                .andExpect(jsonPath("$.members.size()", is(chatResponse.getMembers().size())))
-                .andExpect(jsonPath("$.members[0].id", is(chatResponse.getMembers().get(0).getId().toString())))
-                .andExpect(jsonPath("$.members[0].username", is(chatResponse.getMembers().get(0).getUsername())))
+                .andExpect(jsonPath("$.members.size()", is(chatResponse.members().size())))
+                .andExpect(jsonPath("$.members[0].id", is(chatResponse.members().get(0).getId().toString())))
+                .andExpect(jsonPath("$.members[0].username", is(chatResponse.members().get(0).getUsername())))
                 .andExpect(status().isOk());
 
         verify(chatService, times(1)).getChatById(uuidArgumentCaptor.capture());
-        assertThat(chatResponse.getId()).isEqualTo(uuidArgumentCaptor.getValue());
+        assertThat(chatResponse.id()).isEqualTo(uuidArgumentCaptor.getValue());
 
     }
 
@@ -156,13 +160,13 @@ class ChatControllerSliceTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$[0].id", is(chat.getId().toString())))
                 .andExpect(jsonPath("$[0].recentMessage.text", is(messageResponse.getText())))
-                .andExpect(jsonPath("$[0].members.size()", is(chatResponse.getMembers().size())))
-                .andExpect(jsonPath("$[0].members[0].id", is(chatResponse.getMembers().get(0).getId().toString())))
-                .andExpect(jsonPath("$[0].members[0].username", is(chatResponse.getMembers().get(0).getUsername())))
+                .andExpect(jsonPath("$[0].members.size()", is(chatResponse.members().size())))
+                .andExpect(jsonPath("$[0].members[0].id", is(chatResponse.members().get(0).getId().toString())))
+                .andExpect(jsonPath("$[0].members[0].username", is(chatResponse.members().get(0).getUsername())))
                 .andExpect(status().isOk());
 
         verify(chatService, times(1)).getChatsByUserId(uuidArgumentCaptor.capture());
-        assertThat(chatResponse.getId()).isEqualTo(uuidArgumentCaptor.getValue());
+        assertThat(chatResponse.id()).isEqualTo(uuidArgumentCaptor.getValue());
     }
 
     @Test
@@ -174,9 +178,9 @@ class ChatControllerSliceTest {
                         .content(objectMapper.writeValueAsString(chatRequest)))
                 .andExpect(jsonPath("$.id", is(chat.getId().toString())))
                 .andExpect(jsonPath("$.recentMessage.text", is(messageResponse.getText())))
-                .andExpect(jsonPath("$.members.size()", is(chatResponse.getMembers().size())))
-                .andExpect(jsonPath("$.members[0].id", is(chatResponse.getMembers().get(0).getId().toString())))
-                .andExpect(jsonPath("$.members[0].username", is(chatResponse.getMembers().get(0).getUsername())))
+                .andExpect(jsonPath("$.members.size()", is(chatResponse.members().size())))
+                .andExpect(jsonPath("$.members[0].id", is(chatResponse.members().get(0).getId().toString())))
+                .andExpect(jsonPath("$.members[0].username", is(chatResponse.members().get(0).getUsername())))
                 .andExpect(status().isOk());
 
         verify(chatService).createChat(chatRequestArgumentCaptor.capture());

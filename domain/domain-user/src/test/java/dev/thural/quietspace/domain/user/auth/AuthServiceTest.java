@@ -165,10 +165,10 @@ class AuthServiceTest {
 
         AuthResponse response = authService.authenticate(authRequest);
 
-        assertThat(response.getAccessToken()).isEqualTo("access-token");
-        assertThat(response.getRefreshToken()).isEqualTo("refresh-token");
-        assertThat(response.getUserId()).isEqualTo(userId.toString());
-        assertThat(response.getMessage()).contains("successful");
+        assertThat(response.accessToken()).isEqualTo("access-token");
+        assertThat(response.refreshToken()).isEqualTo("refresh-token");
+        assertThat(response.userId()).isEqualTo(userId.toString());
+        assertThat(response.message()).contains("successful");
     }
 
     @Test

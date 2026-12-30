@@ -36,8 +36,10 @@ Everything here is external by design (no internal services):
 
 ## 3. Internal / Encapsulated logic
 
-None — no helpers, aspects, or private services. Field-error →
-`List<Map<String,String>>` mapping inside handlers is inline and not reused.
+None — no helpers, aspects, or private services. Validation responses use the
+typed `FieldValidationError` record (`{field, message}`) which serializes to the
+legacy `{"field":"message"}` map shape; `CustomErrorException` / `CustomErrorResponse`
+carry typed `List<FieldValidationError>` data instead of `Object`.
 
 ## 4. Consumers
 

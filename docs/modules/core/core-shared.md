@@ -15,7 +15,8 @@ module builds on:
 - JPA auditing base (`BaseEntity`) and API DTO bases (`BaseResponse`,
   `CustomErrorResponse`, `ErrorResponse`).
 - RBAC / domain vocabulary enums (`Role`, `Permission`, `StatusType`,
-  `ReactionType`, `EntityType`, `EmailTemplateName`).
+  `ReactionType` with legacy lowercase wire values `like`/`dislike`,
+  `EntityType`, `EmailTemplateName`).
 - Full exception taxonomy mapped by `core-web/GlobalExceptionHandler`.
 - Transactional outbox + inbox (exactly-once eventing): `DomainEvent`,
   `EventSerializer`, `TransactionalEventPublisher`, `OutboxEvent(+Repository)`,
@@ -40,8 +41,8 @@ is the contract).
 |---|---|---|
 | `entity/BaseEntity` | `@MappedSuperclass` UUID PK + `@Version` + `createdBy/updatedBy/createDate/updateDate` | Extend for all JPA entities |
 | `model/BaseResponse` | DTO id/version/audit fields | Extend for all `*Response` DTOs |
-| `model/CustomErrorResponse`, `model/ErrorResponse` | REST/security error bodies | Built by `core-web` + `core-security` handlers |
-| `enums/Role`, `Permission`, `StatusType`, `ReactionType`, `EntityType`, `EmailTemplateName` | Domain language | RBAC checks, reaction handling, presence, templates |
+| `model/CustomErrorResponse`, `model/ErrorResponse`, `model/FieldValidationError` | REST/security error bodies and typed validation field errors (serialized as legacy single-entry maps) | Built by `core-web` + `core-security` handlers |
+| `enums/Role`, `Permission`, `StatusType`, `ReactionType`, `EntityType`, `EmailTemplateName` | Domain language; `ReactionType` accepts case-insensitive input and emits lowercase wire values | RBAC checks, reaction handling, presence, templates |
 | `exception/*` (12 types: `CustomErrorException`, `CustomDataNotFoundException`, `ActivationTokenException`, `OperationNotPermittedException`, `UnauthenticatedException`, `UnauthorizedException`, `ImageUploadException`, `UnsupportedImageTypeException`, `CustomParameterConstraintException`, `CustomMessagingException`, `CustomSocketException`, `UserNotFoundException`) | Error taxonomy | Thrown by domain services, translated by `GlobalExceptionHandler` |
 | `event/DomainEvent` + 8 concrete events + `EmailEvent` | Event contracts | Published via `TransactionalEventPublisher`, consumed by `domain-notification`, `domain-post.PostVisibilityProjector` |
 | `event/EventSerializer` | Jackson `serialize/deserialize` for `DomainEvent` | Outbox payload (de)serialization |

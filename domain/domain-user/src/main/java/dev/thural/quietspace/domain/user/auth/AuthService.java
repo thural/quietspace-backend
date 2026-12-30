@@ -133,13 +133,13 @@ public class AuthService {
 
             setOnlineStatus(user.getEmail(), ONLINE);
 
-            return AuthResponse.builder()
-                    .message("authentication was successful")
-                    .userId(user.getId().toString())
-                    .accessToken(jwtAccessToken)
-                    .refreshToken(jwtRefreshToken)
-                    .refreshTokenId(jwtTokenService.extractJti(jwtRefreshToken))
-                    .build();
+            return new AuthResponse(
+                    jwtAccessToken,
+                    jwtRefreshToken,
+                    jwtTokenService.extractJti(jwtRefreshToken),
+                    user.getId().toString(),
+                    "authentication was successful"
+            );
         } catch (UsernameNotFoundException e) {
             auditService.logLoginFailure(request.getEmail());
             meterRegistry.counter("auth.login.failure").increment();

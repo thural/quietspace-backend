@@ -151,12 +151,12 @@ class ChatMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(chat.getId());
-        assertThat(result.getCreateDate()).isEqualTo(chat.getCreateDate());
-        assertThat(result.getUpdateDate()).isEqualTo(chat.getUpdateDate());
-        assertThat(result.getUserIds()).containsExactly(user1.getId(), user2.getId(), loggedUser.getId());
-        assertThat(result.getMembers()).hasSize(2); // Excludes logged user
-        assertThat(result.getRecentMessage()).isEqualTo(recentMessage);
+        assertThat(result.id()).isEqualTo(chat.getId());
+        assertThat(result.createDate()).isEqualTo(chat.getCreateDate());
+        assertThat(result.updateDate()).isEqualTo(chat.getUpdateDate());
+        assertThat(result.userIds()).containsExactly(user1.getId(), user2.getId(), loggedUser.getId());
+        assertThat(result.members()).hasSize(2); // Excludes logged user
+        assertThat(result.recentMessage()).isEqualTo(recentMessage);
         
         verify(userService).getSignedUser();
         verify(userMapper).toResponse(user1);
@@ -177,7 +177,7 @@ class ChatMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getRecentMessage()).isNull();
+        assertThat(result.recentMessage()).isNull();
         verify(messagePort).findLastMessage(chat.getId());
     }
 
@@ -193,9 +193,9 @@ class ChatMapperTest {
         ChatResponse result = chatMapper.chatEntityToResponse(chat);
 
         // Then
-        assertThat(result.getMembers()).hasSize(2);
-        assertThat(result.getMembers()).containsExactly(userResponse1, userResponse2);
-        assertThat(result.getMembers()).doesNotContainAnyElementsOf(List.of(
+        assertThat(result.members()).hasSize(2);
+        assertThat(result.members()).containsExactly(userResponse1, userResponse2);
+        assertThat(result.members()).doesNotContainAnyElementsOf(List.of(
                 UserResponse.builder().id(loggedUser.getId()).build()));
     }
 
@@ -217,8 +217,8 @@ class ChatMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getUserIds()).isEmpty();
-        assertThat(result.getMembers()).isEmpty();
+        assertThat(result.userIds()).isEmpty();
+        assertThat(result.members()).isEmpty();
         verify(userMapper, never()).toResponse(any());
     }
 
@@ -240,8 +240,8 @@ class ChatMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getUserIds()).containsExactly(loggedUser.getId());
-        assertThat(result.getMembers()).isEmpty(); // Only logged user, so members list is empty
+        assertThat(result.userIds()).containsExactly(loggedUser.getId());
+        assertThat(result.members()).isEmpty(); // Only logged user, so members list is empty
         verify(userMapper, never()).toResponse(any());
     }
 
@@ -257,7 +257,7 @@ class ChatMapperTest {
         ChatResponse result = chatMapper.chatEntityToResponse(chat);
 
         // Then
-        assertThat(result.getRecentMessage()).isNull();
+        assertThat(result.recentMessage()).isNull();
         verify(messagePort).findLastMessage(chat.getId());
     }
 }

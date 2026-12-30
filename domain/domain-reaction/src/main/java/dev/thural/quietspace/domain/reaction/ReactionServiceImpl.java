@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.reaction;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
 import dev.thural.quietspace.domain.reaction.dto.ReactionResponse;
 import dev.thural.quietspace.domain.user.User;
@@ -62,15 +63,14 @@ public class ReactionServiceImpl implements ReactionService {
     }
 
     @Override
-    public Page<ReactionResponse> getReactionsByContentIdAndReactionType(UUID contentId, String reactionType, Integer pageNumber, Integer pageSize) {
+    public Page<ReactionResponse> getReactionsByContentIdAndReactionType(UUID contentId, ReactionType reactionType, Integer pageNumber, Integer pageSize) {
         PageRequest pageRequest = buildPageRequest(pageNumber, pageSize, DEFAULT_SORT_OPTION);
-        // NOTE: preserves pre-existing behavior of always filtering likes here.
-        return reactionRepository.findAllByContentIdAndReactionType(contentId, "like", pageRequest)
+        return reactionRepository.findAllByContentIdAndReactionType(contentId, reactionType, pageRequest)
                 .map(reactionMapper::reactionEntityToResponse);
     }
 
     @Override
-    public Integer countByContentIdAndReactionType(UUID contentId, String reactionType) {
+    public Integer countByContentIdAndReactionType(UUID contentId, ReactionType reactionType) {
         return reactionRepository.countByContentIdAndReactionType(contentId, reactionType);
     }
 

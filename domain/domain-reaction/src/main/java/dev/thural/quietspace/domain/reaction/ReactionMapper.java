@@ -25,7 +25,9 @@ public class ReactionMapper {
 
     public ReactionResponse reactionEntityToResponse(Reaction reaction) {
         ReactionResponse response = new ReactionResponse();
-        BeanUtils.copyProperties(reaction, response);
+        BeanUtils.copyProperties(reaction, response, "reactionType");
+        response.setReactionType(reaction.getReactionType() == null
+                ? null : reaction.getReactionType().wireValue());
         return response;
     }
 

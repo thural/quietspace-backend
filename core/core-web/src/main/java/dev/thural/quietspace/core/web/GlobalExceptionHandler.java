@@ -9,6 +9,7 @@ import dev.thural.quietspace.core.shared.exception.UnauthorizedException;
 import dev.thural.quietspace.core.shared.exception.UnsupportedImageTypeException;
 import dev.thural.quietspace.core.shared.exception.UserNotFoundException;
 import dev.thural.quietspace.core.shared.model.CustomErrorResponse;
+import dev.thural.quietspace.core.shared.model.FieldValidationError;
 import jakarta.mail.MessagingException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.ConstraintViolationException;
@@ -23,9 +24,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 import static org.springframework.http.HttpStatus.*;
@@ -61,13 +60,11 @@ public class GlobalExceptionHandler {
 
         if (exception.getCause().getCause() instanceof ConstraintViolationException violationException) {
 
-            List<Map<String, String>> errors = violationException.getConstraintViolations().stream()
-                    .map(constraintViolation -> {
-                        Map<String, String> errorMap = new HashMap<>();
-                        errorMap.put(constraintViolation.getPropertyPath().toString(),
-                                constraintViolation.getMessage());
-                        return errorMap;
-                    }).collect(Collectors.toList());
+            List<FieldValidationError> errors = violationException.getConstraintViolations().stream()
+                    .map(constraintViolation -> new FieldValidationError(
+                            constraintViolation.getPropertyPath().toString(),
+                            constraintViolation.getMessage()))
+                    .collect(Collectors.toList());
 
             return responseEntity.body(errors);
         }
@@ -77,12 +74,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<?> handleBindErrors(MethodArgumentNotValidException exception) {
-        List<Map<String, String>> errorList = exception.getFieldErrors().stream()
-                .map(fieldError -> {
-                    Map<String, String> errorMap = new HashMap<>();
-                    errorMap.put(fieldError.getField(), fieldError.getDefaultMessage());
-                    return errorMap;
-                }).collect(Collectors.toList());
+        List<FieldValidationError> errorList = exception.getFieldErrors().stream()
+                .map(fieldError -> new FieldValidationError(
+                        fieldError.getField(),
+                        fieldError.getDefaultMessage()))
+                .collect(Collectors.toList());
         return ResponseEntity.badRequest().body(errorList);
     }
 
@@ -178,6 +174,7 @@ public class GlobalExceptionHandler {
                         .status(status.name())
                         .message(e.getMessage())
                         .timestamp(new Date())
+                        .data(e.getData())
                         .build());
     }
 

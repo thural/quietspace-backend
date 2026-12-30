@@ -182,15 +182,15 @@ class MessageMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(message.getId());
-        assertThat(result.getChatId()).isEqualTo(chat.getId());
-        assertThat(result.getSenderId()).isEqualTo(sender.getId());
-        assertThat(result.getRecipientId()).isEqualTo(recipient.getId());
-        assertThat(result.getText()).isEqualTo(message.getText());
-        assertThat(result.getIsSeen()).isEqualTo(message.getIsSeen());
-        assertThat(result.getPhoto()).isEqualTo(photoResponse);
-        assertThat(result.getCreateDate()).isEqualTo(message.getCreateDate());
-        assertThat(result.getUpdateDate()).isEqualTo(message.getUpdateDate());
+        assertThat(result.id()).isEqualTo(message.getId());
+        assertThat(result.chatId()).isEqualTo(chat.getId());
+        assertThat(result.senderId()).isEqualTo(sender.getId());
+        assertThat(result.recipientId()).isEqualTo(recipient.getId());
+        assertThat(result.text()).isEqualTo(message.getText());
+        assertThat(result.isSeen()).isEqualTo(message.getIsSeen());
+        assertThat(result.photo()).isEqualTo(photoResponse);
+        assertThat(result.createDate()).isEqualTo(message.getCreateDate());
+        assertThat(result.updateDate()).isEqualTo(message.getUpdateDate());
 
         verify(photoService).getPhotoById(photoId);
     }
@@ -205,7 +205,7 @@ class MessageMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getPhoto()).isNull();
+        assertThat(result.photo()).isNull();
         verify(photoService, never()).getPhotoById(any());
     }
 
@@ -219,7 +219,7 @@ class MessageMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getPhoto()).isNull();
+        assertThat(result.photo()).isNull();
         verify(photoService).getPhotoById(photoId);
     }
 
@@ -234,7 +234,7 @@ class MessageMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getIsSeen()).isTrue();
+        assertThat(result.isSeen()).isTrue();
     }
 
     @Test
@@ -304,11 +304,11 @@ class MessageMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(message.getId());
-        assertThat(result.getText()).isEqualTo(message.getText());
-        assertThat(result.getIsSeen()).isEqualTo(message.getIsSeen());
-        assertThat(result.getCreateDate()).isEqualTo(message.getCreateDate());
-        assertThat(result.getUpdateDate()).isEqualTo(message.getUpdateDate());
+        assertThat(result.id()).isEqualTo(message.getId());
+        assertThat(result.text()).isEqualTo(message.getText());
+        assertThat(result.isSeen()).isEqualTo(message.getIsSeen());
+        assertThat(result.createDate()).isEqualTo(message.getCreateDate());
+        assertThat(result.updateDate()).isEqualTo(message.getUpdateDate());
         // BeanUtils.copyProperties should copy all matching fields
         // The specific fields are set separately in the mapper
 
@@ -326,7 +326,7 @@ class MessageMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getText()).isEmpty();
+        assertThat(result.text()).isEmpty();
     }
 
     @Test
@@ -341,7 +341,7 @@ class MessageMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getText()).hasSize(999);
-        assertThat(result.getText()).isEqualTo(longText);
+        assertThat(result.text()).hasSize(999);
+        assertThat(result.text()).isEqualTo(longText);
     }
 }

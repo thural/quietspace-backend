@@ -76,13 +76,13 @@ public class ChatWebSocketController {
                     .text(command.text())
                     .build());
             return new MessagePosted(
-                    saved.getId(),
-                    saved.getChatId(),
-                    saved.getSenderId(),
-                    saved.getRecipientId(),
-                    saved.getText(),
-                    Boolean.TRUE.equals(saved.getIsSeen()),
-                    saved.getSenderName()
+                    saved.id(),
+                    saved.chatId(),
+                    saved.senderId(),
+                    saved.recipientId(),
+                    saved.text(),
+                    Boolean.TRUE.equals(saved.isSeen()),
+                    saved.senderName()
             );
         });
     }
@@ -97,8 +97,8 @@ public class ChatWebSocketController {
         return execute(command, principal, actorId -> {
             MessageResponse deleted = messageService.deleteMessage(command.messageId())
                     .orElseThrow(() -> new IllegalStateException("Message not found"));
-            UUID deletedId = deleted.getId() != null ? deleted.getId() : command.messageId();
-            return new MessageDeleted(deleted.getChatId(), actorId, deletedId);
+            UUID deletedId = deleted.id() != null ? deleted.id() : command.messageId();
+            return new MessageDeleted(deleted.chatId(), actorId, deletedId);
         });
     }
 
@@ -112,8 +112,8 @@ public class ChatWebSocketController {
         return execute(command, principal, actorId -> {
             MessageResponse seen = messageService.setMessageSeen(command.messageId())
                     .orElseThrow(() -> new IllegalStateException("Message not found"));
-            UUID seenId = seen.getId() != null ? seen.getId() : command.messageId();
-            return new MessageSeen(seen.getChatId(), seenId);
+            UUID seenId = seen.id() != null ? seen.id() : command.messageId();
+            return new MessageSeen(seen.chatId(), seenId);
         });
     }
 

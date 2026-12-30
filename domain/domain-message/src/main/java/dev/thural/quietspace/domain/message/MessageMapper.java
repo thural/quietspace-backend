@@ -33,16 +33,21 @@ public class MessageMapper {
     }
 
     public MessageResponse toResponse(Message message) {
-        var response = new MessageResponse();
-        BeanUtils.copyProperties(message, response);
-        response.setChatId(message.getChat().getId());
-        response.setSenderId(message.getSenderId());
-        response.setSenderName(resolveUsername(message.getSenderId()));
-        response.setRecipientId(message.getRecipientId());
         PhotoResponse messagePhoto = message.getPhotoId() == null ? null
                 : photoService.getPhotoById(message.getPhotoId());
-        response.setPhoto(messagePhoto);
-        return response;
+        return new MessageResponse(
+                message.getId(),
+                message.getVersion(),
+                message.getCreateDate(),
+                message.getUpdateDate(),
+                message.getChat().getId(),
+                message.getText(),
+                messagePhoto,
+                message.getIsSeen(),
+                message.getSenderId(),
+                message.getRecipientId(),
+                resolveUsername(message.getSenderId())
+        );
     }
 
     private Chat findChatById(UUID chatId) {

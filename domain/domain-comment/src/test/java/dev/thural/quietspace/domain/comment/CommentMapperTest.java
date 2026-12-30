@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.comment;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.comment.dto.CommentRequest;
 import dev.thural.quietspace.domain.comment.dto.CommentResponse;
 import dev.thural.quietspace.domain.reaction.ReactionService;
@@ -146,7 +147,7 @@ class CommentMapperTest {
     void commentEntityToResponse_shouldConvertEntityToResponse() {
         // Given
         when(reactionService.getUserReactionByContentId(commentId)).thenReturn(Optional.of(userReaction));
-        when(reactionQueryPort.countReactions(commentId, "like"))
+        when(reactionQueryPort.countReactions(commentId, ReactionType.LIKE))
                 .thenReturn(5L);
         when(commentRepository.countByParentIdAndPostId(commentId, postId)).thenReturn(3);
 
@@ -170,7 +171,7 @@ class CommentMapperTest {
         assertThat(result.getUpdateDate()).isEqualTo(comment.getUpdateDate());
 
         verify(reactionService).getUserReactionByContentId(commentId);
-        verify(reactionQueryPort).countReactions(commentId, "like");
+        verify(reactionQueryPort).countReactions(commentId, ReactionType.LIKE);
         verify(commentRepository).countByParentIdAndPostId(commentId, postId);
     }
 
@@ -178,7 +179,7 @@ class CommentMapperTest {
     void commentEntityToResponse_shouldHandleNullUserReaction() {
         // Given
         when(reactionService.getUserReactionByContentId(commentId)).thenReturn(Optional.empty());
-        when(reactionQueryPort.countReactions(commentId, "like"))
+        when(reactionQueryPort.countReactions(commentId, ReactionType.LIKE))
                 .thenReturn(0L);
         when(commentRepository.countByParentIdAndPostId(commentId, postId)).thenReturn(0);
 
@@ -192,7 +193,7 @@ class CommentMapperTest {
         assertThat(result.getUserReaction()).isNull();
 
         verify(reactionService).getUserReactionByContentId(commentId);
-        verify(reactionQueryPort).countReactions(commentId, "like");
+        verify(reactionQueryPort).countReactions(commentId, ReactionType.LIKE);
         verify(commentRepository).countByParentIdAndPostId(commentId, postId);
     }
 
@@ -200,7 +201,7 @@ class CommentMapperTest {
     void commentEntityToResponse_shouldHandleZeroCounts() {
         // Given
         when(reactionService.getUserReactionByContentId(commentId)).thenReturn(Optional.empty());
-        when(reactionQueryPort.countReactions(commentId, "like"))
+        when(reactionQueryPort.countReactions(commentId, ReactionType.LIKE))
                 .thenReturn(0L);
         when(commentRepository.countByParentIdAndPostId(commentId, postId)).thenReturn(0);
 
@@ -214,7 +215,7 @@ class CommentMapperTest {
         assertThat(result.getLikeCount()).isEqualTo(0);
         assertThat(result.getReplyCount()).isEqualTo(0);
 
-        verify(reactionQueryPort).countReactions(commentId, "like");
+        verify(reactionQueryPort).countReactions(commentId, ReactionType.LIKE);
         verify(commentRepository).countByParentIdAndPostId(commentId, postId);
     }
 
@@ -223,7 +224,7 @@ class CommentMapperTest {
         // Given
         comment.setParentId(null);
         when(reactionService.getUserReactionByContentId(commentId)).thenReturn(Optional.empty());
-        when(reactionQueryPort.countReactions(commentId, "like"))
+        when(reactionQueryPort.countReactions(commentId, ReactionType.LIKE))
                 .thenReturn(0L);
         when(commentRepository.countByParentIdAndPostId(commentId, postId)).thenReturn(0);
 
@@ -248,7 +249,7 @@ class CommentMapperTest {
                 .build();
         
         when(reactionService.getUserReactionByContentId(commentId)).thenReturn(Optional.of(dislikeReaction));
-        when(reactionQueryPort.countReactions(commentId, "like"))
+        when(reactionQueryPort.countReactions(commentId, ReactionType.LIKE))
                 .thenReturn(2L);
         when(commentRepository.countByParentIdAndPostId(commentId, postId)).thenReturn(1);
 
@@ -263,7 +264,7 @@ class CommentMapperTest {
         assertThat(result.getUserReaction().getReactionType()).isEqualTo("dislike");
 
         verify(reactionService).getUserReactionByContentId(commentId);
-        verify(reactionQueryPort).countReactions(commentId, "like");
+        verify(reactionQueryPort).countReactions(commentId, ReactionType.LIKE);
         verify(commentRepository).countByParentIdAndPostId(commentId, postId);
     }
 }

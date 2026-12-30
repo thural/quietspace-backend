@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.reaction;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
 import dev.thural.quietspace.domain.reaction.dto.ReactionResponse;
 import dev.thural.quietspace.domain.user.User;
@@ -51,7 +52,7 @@ class ReactionMapperTest {
                 .userId(userId)
                 .contentId(contentId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         reaction = Reaction.builder()
@@ -60,7 +61,7 @@ class ReactionMapperTest {
                 .username("testuser")
                 .contentId(contentId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .createDate(OffsetDateTime.now())
                 .updateDate(OffsetDateTime.now())
                 .build();
@@ -106,22 +107,15 @@ class ReactionMapperTest {
 
     @Test
     void reactionRequestToEntity_shouldHandleDifferentReactionTypes() {
-        // Test all reaction kinds, including a future custom kind
-        String[] reactionTypes = {"like", "dislike", "celebrate"};
-        
-        for (String type : reactionTypes) {
-            // Given
+        for (ReactionType type : ReactionType.values()) {
             reactionRequest.setReactionType(type);
             when(userQueryPort.getUserSummary(userId)).thenReturn(Optional.of(new UserSummaryDTO(userId, "testuser", "Test User", null, null)));
 
-            // When
             Reaction result = reactionMapper.reactionRequestToEntity(reactionRequest);
 
-            // Then
             assertThat(result).isNotNull();
             assertThat(result.getReactionType()).isEqualTo(type);
 
-            // Reset for next iteration
             reset(userQueryPort);
         }
     }
@@ -164,7 +158,7 @@ class ReactionMapperTest {
         assertThat(result.getUserId()).isEqualTo(reaction.getUserId());
         assertThat(result.getContentId()).isEqualTo(reaction.getContentId());
         assertThat(result.getUsername()).isEqualTo(reaction.getUsername());
-        assertThat(result.getReactionType()).isEqualTo(reaction.getReactionType());
+        assertThat(result.getReactionType()).isEqualTo(reaction.getReactionType().wireValue());
         assertThat(result.getCreateDate()).isEqualTo(reaction.getCreateDate());
         assertThat(result.getUpdateDate()).isEqualTo(reaction.getUpdateDate());
     }
@@ -187,7 +181,7 @@ class ReactionMapperTest {
     @Test
     void reactionEntityToResponse_shouldHandleLikeReaction() {
         // Given
-        reaction.setReactionType("like");
+        reaction.setReactionType(ReactionType.LIKE);
 
         // When
         ReactionResponse result = reactionMapper.reactionEntityToResponse(reaction);
@@ -200,7 +194,7 @@ class ReactionMapperTest {
     @Test
     void reactionEntityToResponse_shouldHandleDislikeReaction() {
         // Given
-        reaction.setReactionType("dislike");
+        reaction.setReactionType(ReactionType.DISLIKE);
 
         // When
         ReactionResponse result = reactionMapper.reactionEntityToResponse(reaction);
@@ -267,7 +261,7 @@ class ReactionMapperTest {
         assertThat(result.getUserId()).isEqualTo(reaction.getUserId());
         assertThat(result.getContentId()).isEqualTo(reaction.getContentId());
         assertThat(result.getUsername()).isEqualTo(reaction.getUsername());
-        assertThat(result.getReactionType()).isEqualTo(reaction.getReactionType());
+        assertThat(result.getReactionType()).isEqualTo(reaction.getReactionType().wireValue());
         assertThat(result.getCreateDate()).isEqualTo(reaction.getCreateDate());
         assertThat(result.getUpdateDate()).isEqualTo(reaction.getUpdateDate());
         // BeanUtils.copyProperties should copy all matching fields
@@ -323,19 +317,13 @@ class ReactionMapperTest {
 
     @Test
     void reactionEntityToResponse_shouldHandleAllReactionTypes() {
-        // Test all reaction kinds in response
-        String[] reactionTypes = {"like", "dislike", "celebrate"};
-        
-        for (String type : reactionTypes) {
-            // Given
+        for (ReactionType type : ReactionType.values()) {
             reaction.setReactionType(type);
 
-            // When
             ReactionResponse result = reactionMapper.reactionEntityToResponse(reaction);
 
-            // Then
             assertThat(result).isNotNull();
-            assertThat(result.getReactionType()).isEqualTo(type);
+            assertThat(result.getReactionType()).isEqualTo(type.wireValue());
         }
     }
 

@@ -77,12 +77,17 @@ class NotificationServiceImplTest {
                 .notificationType(NotificationType.FOLLOW_REQUEST)
                 .build();
 
-        notificationResponse = NotificationResponse.builder()
-                .actorId(notification.getActorId())
-                .contentId(notification.getContentId())
-                .type(NotificationType.FOLLOW_REQUEST)
-                .isSeen(false)
-                .build();
+        notificationResponse = new NotificationResponse(
+                null,
+                null,
+                null,
+                null,
+                notification.getActorId(),
+                notification.getContentId(),
+                false,
+                null,
+                NotificationType.FOLLOW_REQUEST
+        );
     }
 
     @Test
@@ -160,7 +165,7 @@ class NotificationServiceImplTest {
         Page<NotificationResponse> result = notificationService.getAllNotifications(0, 25);
 
         assertThat(result.getContent()).hasSize(1);
-        assertThat(result.getContent().get(0).getType()).isEqualTo(NotificationType.FOLLOW_REQUEST);
+        assertThat(result.getContent().get(0).type()).isEqualTo(NotificationType.FOLLOW_REQUEST);
     }
 
     @Test

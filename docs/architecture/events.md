@@ -154,7 +154,7 @@ events.
 | `reactionId` | UUID | Created reaction ID |
 | `contentId` | UUID | Target content ID (post/comment/message) |
 | `contentType` | String | Canonical target URN (`urn:quietspace:post`, etc.; legacy enum values accepted) |
-| `reactionType` | String | Reaction type (`like`, `dislike`) |
+| `reactionType` | ReactionType | Typed reaction kind (`LIKE`, `DISLIKE`); serialized with legacy lowercase wire values (`like`, `dislike`) |
 | `actorId` | UUID | User who added reaction |
 
 **Aggregate**: `Reaction` / reaction ID

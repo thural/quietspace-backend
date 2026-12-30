@@ -56,15 +56,19 @@ class ChatWebSocketControllerTest {
     private final Principal principal = () -> userId.toString();
 
     private MessageResponse messageResponse() {
-        return MessageResponse.builder()
-                .id(messageId)
-                .chatId(chatId)
-                .senderId(userId)
-                .recipientId(recipientId)
-                .senderName("user")
-                .text("hello")
-                .isSeen(false)
-                .build();
+        return new MessageResponse(
+                messageId,
+                null,
+                null,
+                null,
+                chatId,
+                "hello",
+                null,
+                false,
+                userId,
+                recipientId,
+                "user"
+        );
     }
 
     @Test

@@ -27,7 +27,7 @@ Cross-domain notification sink:
 | `port/NotificationUserPort` (`currentUserId`, `findUsernameById`) — consumer-owned, implemented by `domain-user.UserNotificationAdapter` | Driven port (this module owns, user implements) | Called by `NotificationServiceImpl`/`EventListener` |
 | `port/NotificationPostPort` (`findPostOwnerId`) — consumer-owned, implemented by `domain-post.PostNotificationAdapter` | Driven port | Post-owner lookup |
 | `port/NotificationCommentPort` (`findCommentOwnerId`) — consumer-owned, implemented by `domain-comment.CommentNotificationAdapter` | Driven port | Comment-owner lookup |
-| `controller/NotificationController` (`/api/v1/notifications`: seen/get/byType/count-pending/mark-read/process/process-reaction) + `dto/NotificationResponse` | REST notifications | Clients |
+| `controller/NotificationController` (`/api/v1/notifications`: seen/get/byType/count-pending/mark-read/process/process-reaction) + `dto/NotificationResponse` record (`id/version/createDate/updateDate/actorId/contentId/isSeen/username/type`, `@JsonInclude(NON_NULL)`) | REST notifications; wire shape preserved | Clients |
 | `controller/NotificationWebSocketController` (`@MessageMapping(NOTIFICATION_SEEN)` + `NOTIFICATION_SUBJECT`/`UNREAD_COUNT` pushes) | WS notifications | WS clients |
 
 ## 3. Internal / Encapsulated logic
@@ -39,7 +39,7 @@ Cross-domain notification sink:
 | `ContentTarget` sealed interface (`PostTarget`, `CommentTarget`, `MessageTarget`, `UserTarget` records) + `ContentTarget.parse(String)` | Normalizes canonical URNs and legacy bare enum values (`POST`, `COMMENT`, `MESSAGE`, `USER`) once at the boundary; unknown/blank input throws `IllegalArgumentException` |
 | `NotificationEventListener` | Event routing + email dispatch, idempotency guard, resolves recipient once per reaction/comment event and reuses it for persistence + WS push; message targets are explicitly rejected until chat-participant resolution exists |
 | `NotificationType` (enum) | Label-only notification kind; not a sealed hierarchy |
-| `NotificationMapper` | Entity → `NotificationResponse` |
+| `NotificationMapper` | Entity → `NotificationResponse` via explicit record construction |
 | `health/NotificationHealthIndicator` | Actuator health |
 
 ### Notification Targeting

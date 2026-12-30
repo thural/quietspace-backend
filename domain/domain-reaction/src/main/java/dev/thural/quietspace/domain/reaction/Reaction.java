@@ -1,7 +1,9 @@
 package dev.thural.quietspace.domain.reaction;
 
 import dev.thural.quietspace.core.data.entity.BaseEntity;
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -40,12 +42,14 @@ public class Reaction extends BaseEntity {
     private String contentType;
 
     /**
-     * Generic reaction kind (e.g. {@code like}, {@code dislike}).
+     * Typed reaction kind persisted under legacy lowercase wire values by
+     * {@link ReactionTypeConverter}.
      */
-    private String reactionType;
+    @Convert(converter = ReactionTypeConverter.class)
+    private ReactionType reactionType;
 
     // Factory method with validation
-    public static Reaction create(UUID userId, String username, UUID contentId, String contentType, String reactionType) {
+    public static Reaction create(UUID userId, String username, UUID contentId, String contentType, ReactionType reactionType) {
         if (userId == null) {
             throw new IllegalArgumentException("User ID is required");
         }
@@ -55,10 +59,10 @@ public class Reaction extends BaseEntity {
         if (contentId == null) {
             throw new IllegalArgumentException("Content ID is required");
         }
-        if (contentType == null || contentType.trim().isEmpty()) {
+        if (contentType == null || contentType.isBlank()) {
             throw new IllegalArgumentException("Content type is required");
         }
-        if (reactionType == null || reactionType.trim().isEmpty()) {
+        if (reactionType == null) {
             throw new IllegalArgumentException("Reaction type is required");
         }
         

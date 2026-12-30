@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.post;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.comment.api.CommentQueryPort;
 import dev.thural.quietspace.domain.photo.PhotoService;
 import dev.thural.quietspace.domain.photo.dto.PhotoResponse;
@@ -73,8 +74,8 @@ public class PostMapper {
         if (post == null) return null;
 
         Integer commentCount = Math.toIntExact(commentQueryPort.countCommentsByPostId(post.getId()));
-        Integer likeCount = reactionService.countByContentIdAndReactionType(post.getId(), "like");
-        Integer dislikeCount = reactionService.countByContentIdAndReactionType(post.getId(), "dislike");
+        Integer likeCount = reactionService.countByContentIdAndReactionType(post.getId(), ReactionType.LIKE);
+        Integer dislikeCount = reactionService.countByContentIdAndReactionType(post.getId(), ReactionType.DISLIKE);
         ReactionResponse userReaction = reactionService.getUserReactionByContentId(post.getId())
                 .orElse(null);
 

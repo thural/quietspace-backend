@@ -1,14 +1,17 @@
 package dev.thural.quietspace.core.shared.exception;
 
+import dev.thural.quietspace.core.shared.model.FieldValidationError;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.http.HttpStatus;
+
+import java.util.List;
 
 @Getter
 @Setter
 public class CustomErrorException extends RuntimeException {
     private HttpStatus status = null;
-    private Object data = null;
+    private List<FieldValidationError> data = null;
 
     public CustomErrorException() {
         super();
@@ -24,7 +27,7 @@ public class CustomErrorException extends RuntimeException {
         this.status = status;
     }
 
-    public CustomErrorException(HttpStatus status, String message, Object data) {
+    public CustomErrorException(HttpStatus status, String message, List<FieldValidationError> data) {
         this(status, message);
         this.data = data;
     }

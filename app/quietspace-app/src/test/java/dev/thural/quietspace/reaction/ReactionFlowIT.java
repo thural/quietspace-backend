@@ -3,6 +3,7 @@ package dev.thural.quietspace.reaction;
 import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.config.TestcontainersConfig;
 import dev.thural.quietspace.shared.util.IntegrationTestHelper;
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.photo.PhotoService;
 import dev.thural.quietspace.domain.reaction.ReactionRepository;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
@@ -99,7 +100,7 @@ class ReactionFlowIT {
                 .userId(userId)
                 .contentId(postId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions")
@@ -115,7 +116,7 @@ class ReactionFlowIT {
                 .userId(userId)
                 .contentId(postId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -142,7 +143,7 @@ class ReactionFlowIT {
                 .userId(userId)
                 .contentId(postId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -158,7 +159,7 @@ class ReactionFlowIT {
                 .userId(userId)
                 .contentId(postId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -183,7 +184,7 @@ class ReactionFlowIT {
                 .userId(userId)
                 .contentId(postId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -208,7 +209,7 @@ class ReactionFlowIT {
                 .userId(userId)
                 .contentId(postId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -223,5 +224,41 @@ class ReactionFlowIT {
                         .param("type", "LIKE"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isNumber());
+    }
+
+    @Test
+    void reactionType_shouldRoundTripLegacyLowercaseValues() throws Exception {
+        String body = """
+                {
+                  "userId": "%s",
+                  "contentId": "%s",
+                  "contentType": "urn:quietspace:post",
+                  "reactionType": "dislike"
+                }
+                """.formatted(userId, postId);
+
+        mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
+                        .header("Authorization", "Bearer " + jwtToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk());
+
+        entityManager.flush();
+
+        mockMvc.perform(get("/api/v1/reactions/content")
+                        .header("Authorization", "Bearer " + jwtToken)
+                        .param("contentId", postId.toString())
+                        .param("contentType", "urn:quietspace:post")
+                        .param("page-number", "0")
+                        .param("page-size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].reactionType").value("dislike"));
+
+        mockMvc.perform(get("/api/v1/reactions/count")
+                        .header("Authorization", "Bearer " + jwtToken)
+                        .param("contentId", postId.toString())
+                        .param("type", "DISLIKE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(1));
     }
 }

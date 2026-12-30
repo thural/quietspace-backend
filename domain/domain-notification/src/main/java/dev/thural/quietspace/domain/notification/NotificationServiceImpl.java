@@ -103,12 +103,12 @@ public class NotificationServiceImpl implements NotificationService {
         );
         var response = notificationMapper.toResponse(notification);
         try {
-            log.info("notified {} user {}", response.getType(), response.getActorId());
+            log.info("notified {} user {}", response.type(), response.actorId());
             template.convertAndSendToUser(recipientId.toString(), NOTIFICATION_SUBJECT, response);
             int unreadCount = notificationRepository.countByUserIdAndIsSeen(recipientId, false);
             template.convertAndSendToUser(recipientId.toString(), UNREAD_COUNT, unreadCount);
         } catch (MessagingException exception) {
-            log.info("failed to notify {} user {}", response.getType(), response.getActorId());
+            log.info("failed to notify {} user {}", response.type(), response.actorId());
         }
     }
 

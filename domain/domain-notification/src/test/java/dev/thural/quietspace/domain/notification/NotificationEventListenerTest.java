@@ -1,6 +1,7 @@
 package dev.thural.quietspace.domain.notification;
 
 import dev.thural.quietspace.core.eventing.*;
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.notification.dto.NotificationResponse;
 import dev.thural.quietspace.domain.notification.port.NotificationCommentPort;
 import dev.thural.quietspace.domain.notification.port.NotificationPostPort;
@@ -59,7 +60,7 @@ class NotificationEventListenerTest {
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
         when(notificationRepository.save(any(Notification.class))).thenReturn(notification);
         when(notificationMapper.toResponse(any(Notification.class)))
-                .thenReturn(new NotificationResponse());
+                .thenReturn(new NotificationResponse(null, null, null, null, null, null, null, null, null));
     }
 
     @Test
@@ -122,7 +123,7 @@ class NotificationEventListenerTest {
         UUID contentId = UUID.randomUUID();
         UUID ownerId = UUID.randomUUID();
         var event = new ReactionAddedEvent(UUID.randomUUID(), contentId,
-                "urn:quietspace:post", "like", UUID.randomUUID());
+                "urn:quietspace:post", ReactionType.LIKE, UUID.randomUUID());
         stubCommon(saved("POST_REACTION"));
         when(postPort.findPostOwnerId(contentId)).thenReturn(ownerId);
 
@@ -141,7 +142,7 @@ class NotificationEventListenerTest {
         UUID contentId = UUID.randomUUID();
         UUID ownerId = UUID.randomUUID();
         var event = new ReactionAddedEvent(UUID.randomUUID(), contentId,
-                "urn:quietspace:comment", "like", UUID.randomUUID());
+                "urn:quietspace:comment", ReactionType.LIKE, UUID.randomUUID());
         stubCommon(saved("COMMENT_REACTION"));
         when(commentPort.findCommentOwnerId(contentId)).thenReturn(ownerId);
 
@@ -160,7 +161,7 @@ class NotificationEventListenerTest {
         UUID contentId = UUID.randomUUID();
         UUID ownerId = UUID.randomUUID();
         var event = new ReactionAddedEvent(UUID.randomUUID(), contentId,
-                "POST", "like", UUID.randomUUID());
+                "POST", ReactionType.LIKE, UUID.randomUUID());
         stubCommon(saved("POST_REACTION"));
         when(postPort.findPostOwnerId(contentId)).thenReturn(ownerId);
 
@@ -176,7 +177,7 @@ class NotificationEventListenerTest {
     @Test
     void onReactionAdded_givenMessageTarget_shouldRejectInsteadOfMisrouting() {
         var event = new ReactionAddedEvent(UUID.randomUUID(), UUID.randomUUID(),
-                "urn:quietspace:message", "like", UUID.randomUUID());
+                "urn:quietspace:message", ReactionType.LIKE, UUID.randomUUID());
         when(processedEventRepository.existsByEventIdAndConsumer(any(), any())).thenReturn(false);
 
         assertThatThrownBy(() -> listener.onReactionAdded(envelope(event)))

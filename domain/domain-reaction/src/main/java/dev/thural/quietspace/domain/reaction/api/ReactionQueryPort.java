@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.reaction.api;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.api.dto.ReactionSummaryDTO;
 
 import java.util.Map;
@@ -31,5 +32,5 @@ public interface ReactionQueryPort {
     /**
      * @return number of reactions of the given type on the content
      */
-    long countReactions(UUID contentId, String reactionType);
+    long countReactions(UUID contentId, ReactionType reactionType);
 }

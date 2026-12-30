@@ -3,6 +3,8 @@ package dev.thural.quietspace.domain.reaction.controller;
 import tools.jackson.databind.ObjectMapper;
 import dev.thural.quietspace.core.security.port.JwtTokenService;
 import dev.thural.quietspace.core.security.port.TokenBlacklistPort;
+import dev.thural.quietspace.core.shared.enums.ReactionType;
+import dev.thural.quietspace.core.shared.exception.CustomParameterConstraintException;
 import dev.thural.quietspace.domain.notification.NotificationService;
 import dev.thural.quietspace.domain.reaction.ReactionService;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
@@ -22,6 +24,9 @@ import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -90,7 +95,7 @@ class ReactionControllerTest {
                 .userId(UUID.randomUUID())
                 .contentId(UUID.randomUUID())
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions/toggle-reaction")
@@ -108,7 +113,7 @@ class ReactionControllerTest {
                 .userId(UUID.randomUUID())
                 .contentId(UUID.randomUUID())
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
 
         mockMvc.perform(post("/api/v1/reactions")
@@ -145,5 +150,29 @@ class ReactionControllerTest {
                         .param("type", "LIKE"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").value(5));
+    }
+
+    @Test
+    void countByContentIdAndReactionType_givenLowercaseType_shouldParseEnum() throws Exception {
+        UUID contentId = UUID.randomUUID();
+        when(reactionService.countByContentIdAndReactionType(eq(contentId), eq(ReactionType.DISLIKE)))
+                .thenReturn(2);
+
+        mockMvc.perform(get("/api/v1/reactions/count")
+                        .param("contentId", contentId.toString())
+                        .param("type", "dislike"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(2));
+
+        verify(reactionService).countByContentIdAndReactionType(contentId, ReactionType.DISLIKE);
+    }
+
+    @Test
+    void countByContentIdAndReactionType_givenUnsupportedType_shouldThrowConstraintException() {
+        var controller = new ReactionController(reactionService, notificationService);
+
+        assertThatThrownBy(() -> controller.countByContentIdAndReactionType(UUID.randomUUID(), "celebrate"))
+                .isInstanceOf(CustomParameterConstraintException.class)
+                .hasMessageContaining("unsupported reaction type");
     }
 }

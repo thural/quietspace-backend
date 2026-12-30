@@ -71,7 +71,7 @@ class MessageChatAdapterTest {
     void postFirstMessage_shouldPostAndReturnView() {
         Message message = message();
         when(messageService.addMessage(any(MessageRequest.class)))
-                .thenReturn(MessageResponse.builder().id(message.getId()).build());
+                .thenReturn(new MessageResponse(message.getId(), null, null, null, null, null, null, null, null, null, null));
         when(messageRepository.findById(message.getId())).thenReturn(Optional.of(message));
 
         var view = adapter.postFirstMessage(chatId, userId, UUID.randomUUID(), "hello");

@@ -98,12 +98,8 @@ class AuthControllerTest {
 
     @Test
     void authenticate_givenValidCredentials_shouldReturn200WithBody() throws Exception {
-        AuthResponse authResponse = AuthResponse.builder()
-                .accessToken("access-token")
-                .refreshToken("refresh-token")
-                .userId("user-id")
-                .message("authentication was successful")
-                .build();
+        AuthResponse authResponse = new AuthResponse(
+                "access-token", "refresh-token", null, "user-id", "authentication was successful");
         when(authService.authenticate(any(AuthRequest.class))).thenReturn(authResponse);
 
         AuthRequest request = AuthRequest.builder()

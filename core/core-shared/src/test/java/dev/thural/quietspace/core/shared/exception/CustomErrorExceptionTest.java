@@ -1,6 +1,9 @@
 package dev.thural.quietspace.core.shared.exception;
 
+import dev.thural.quietspace.core.shared.model.FieldValidationError;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,7 +35,7 @@ class CustomErrorExceptionTest {
 
     @Test
     void fullConstructor_setsAllFields() {
-        var data = new Object();
+        var data = List.of(new FieldValidationError("username", "must not be blank"));
         var ex = new CustomErrorException(org.springframework.http.HttpStatus.NOT_FOUND, "not found", data);
         assertThat(ex.getMessage()).isEqualTo("not found");
         assertThat(ex.getStatus()).isEqualTo(org.springframework.http.HttpStatus.NOT_FOUND);

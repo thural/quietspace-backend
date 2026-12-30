@@ -9,6 +9,7 @@ import lombok.Setter;
 import lombok.experimental.SuperBuilder;
 
 import java.util.Date;
+import java.util.List;
 
 @Getter
 @Setter
@@ -23,5 +24,5 @@ public class CustomErrorResponse extends BaseResponse {
     private String status;
     private String message;
     private String stackTrace;
-    private Object data;
+    private List<FieldValidationError> data;
 }

@@ -235,7 +235,7 @@ class AuthFlowIT {
                 .andReturn().getResponse().getContentAsString();
 
         AuthResponse authResponse = objectMapper.readValue(responseBody, AuthResponse.class);
-        String refreshToken = authResponse.getRefreshToken();
+        String refreshToken = authResponse.refreshToken();
 
         mockMvc.perform(post("/api/v1/auth/refresh-token")
                         .header("Authorization", "Bearer " + refreshToken))
@@ -278,7 +278,7 @@ class AuthFlowIT {
                 .andReturn().getResponse().getContentAsString();
 
         AuthResponse authResponse = objectMapper.readValue(responseBody, AuthResponse.class);
-        String accessToken = authResponse.getAccessToken();
+        String accessToken = authResponse.accessToken();
 
         mockMvc.perform(post("/api/v1/auth/signout")
                         .header("Authorization", "Bearer " + accessToken))
@@ -319,7 +319,7 @@ class AuthFlowIT {
                 .andReturn().getResponse().getContentAsString();
 
         AuthResponse authResponse = objectMapper.readValue(responseBody, AuthResponse.class);
-        String accessToken = authResponse.getAccessToken();
+        String accessToken = authResponse.accessToken();
 
         mockMvc.perform(post("/api/v1/auth/signout")
                         .header("Authorization", "Bearer " + accessToken))

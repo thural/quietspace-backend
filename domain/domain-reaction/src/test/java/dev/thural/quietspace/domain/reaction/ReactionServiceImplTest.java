@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.reaction;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.core.shared.util.PageUtils;
 import dev.thural.quietspace.domain.reaction.dto.ReactionRequest;
 import dev.thural.quietspace.domain.reaction.dto.ReactionResponse;
@@ -59,7 +60,7 @@ class ReactionServiceImplTest {
 
         this.reaction = Reaction.builder()
                 .id(UUID.randomUUID())
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .contentType("urn:quietspace:post")
                 .contentId(contentId)
                 .userId(userId)
@@ -113,18 +114,18 @@ class ReactionServiceImplTest {
 
     @Test
     void getLikesByContentId() {
-        when(reactionRepository.findAllByContentIdAndReactionType(eq(contentId), eq("like"), any(PageRequest.class))).thenReturn(reactionPage);
+        when(reactionRepository.findAllByContentIdAndReactionType(eq(contentId), eq(ReactionType.LIKE), any(PageRequest.class))).thenReturn(reactionPage);
         when(reactionMapper.reactionEntityToResponse(any(Reaction.class))).thenReturn(ReactionResponse.builder().build());
 
-        Page<ReactionResponse> responsePage = reactionService.getReactionsByContentIdAndReactionType(contentId, "like", 1, 25);
+        Page<ReactionResponse> responsePage = reactionService.getReactionsByContentIdAndReactionType(contentId, ReactionType.LIKE, 1, 25);
         assertThat(responsePage).size().isEqualTo(1);
     }
 
     @Test
     void getLikeCountByContentId() {
-        when(reactionRepository.countByContentIdAndReactionType(contentId, "like")).thenReturn(3);
+        when(reactionRepository.countByContentIdAndReactionType(contentId, ReactionType.LIKE)).thenReturn(3);
 
-        Integer likeCount = reactionService.countByContentIdAndReactionType(contentId, "like");
+        Integer likeCount = reactionService.countByContentIdAndReactionType(contentId, ReactionType.LIKE);
 
         assertThat(likeCount).isEqualTo(3);
     }
@@ -151,13 +152,13 @@ class ReactionServiceImplTest {
 
     @Test
     void addReaction_givenExisting_shouldUpdateType() {
-        Reaction existing = Reaction.builder().id(UUID.randomUUID()).reactionType("dislike").build();
+        Reaction existing = Reaction.builder().id(UUID.randomUUID()).reactionType(ReactionType.DISLIKE).build();
         when(userService.getSignedUser()).thenReturn(user);
         when(reactionRepository.findByContentIdAndUserId(contentId, userId)).thenReturn(Optional.of(existing));
 
         reactionService.addReaction(reactionRequest);
 
-        assertThat(existing.getReactionType()).isEqualTo("like");
+        assertThat(existing.getReactionType()).isEqualTo(ReactionType.LIKE);
         verify(reactionRepository).save(existing);
     }
 
@@ -177,5 +178,19 @@ class ReactionServiceImplTest {
 
         Page<ReactionResponse> responsePage = reactionService.getReactionsByUserIdAndContentType(userId, "urn:quietspace:post", 1, 25);
         assertThat(responsePage).isNotEmpty();
+    }
+
+    @Test
+    void getReactionsByContentIdAndReactionType_givenDislike_shouldUseRequestedType() {
+        when(reactionRepository.findAllByContentIdAndReactionType(
+                eq(contentId), eq(ReactionType.DISLIKE), any(PageRequest.class))).thenReturn(reactionPage);
+        when(reactionMapper.reactionEntityToResponse(any(Reaction.class))).thenReturn(ReactionResponse.builder().build());
+
+        Page<ReactionResponse> responsePage = reactionService.getReactionsByContentIdAndReactionType(
+                contentId, ReactionType.DISLIKE, 1, 25);
+
+        assertThat(responsePage).isNotEmpty();
+        verify(reactionRepository).findAllByContentIdAndReactionType(
+                eq(contentId), eq(ReactionType.DISLIKE), any(PageRequest.class));
     }
 }

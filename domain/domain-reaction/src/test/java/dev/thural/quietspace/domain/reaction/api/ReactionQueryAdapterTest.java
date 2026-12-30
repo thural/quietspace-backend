@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.reaction.api;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.Reaction;
 import dev.thural.quietspace.domain.reaction.ReactionRepository;
 import dev.thural.quietspace.domain.reaction.api.dto.ReactionSummaryDTO;
@@ -30,7 +31,7 @@ class ReactionQueryAdapterTest {
                 .username("actor")
                 .contentId(contentId)
                 .contentType("urn:quietspace:post")
-                .reactionType("like")
+                .reactionType(ReactionType.LIKE)
                 .build();
     }
 
@@ -76,18 +77,18 @@ class ReactionQueryAdapterTest {
     @Test
     void countReactions_shouldDelegateToRepository() {
         UUID contentId = UUID.randomUUID();
-        when(reactionRepository.countByContentIdAndReactionType(contentId, "like"))
+        when(reactionRepository.countByContentIdAndReactionType(contentId, ReactionType.LIKE))
                 .thenReturn(3);
 
-        assertThat(adapter.countReactions(contentId, "like")).isEqualTo(3);
+        assertThat(adapter.countReactions(contentId, ReactionType.LIKE)).isEqualTo(3);
     }
 
     @Test
     void countReactions_givenNullCount_shouldReturnZero() {
         UUID contentId = UUID.randomUUID();
-        when(reactionRepository.countByContentIdAndReactionType(contentId, "dislike"))
+        when(reactionRepository.countByContentIdAndReactionType(contentId, ReactionType.DISLIKE))
                 .thenReturn(null);
 
-        assertThat(adapter.countReactions(contentId, "dislike")).isZero();
+        assertThat(adapter.countReactions(contentId, ReactionType.DISLIKE)).isZero();
     }
 }

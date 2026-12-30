@@ -1,5 +1,6 @@
 package dev.thural.quietspace.core.eventing;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -33,7 +34,7 @@ class DomainEventValidationTest {
                 arguments("MessageSentEvent", "messageId is required",
                         (Executable) () -> new MessageSentEvent(null, id, id, "text")),
                 arguments("ReactionAddedEvent", "reactionId is required",
-                        (Executable) () -> new ReactionAddedEvent(null, id, "urn:quietspace:post", "like", id))
+                        (Executable) () -> new ReactionAddedEvent(null, id, "urn:quietspace:post", ReactionType.LIKE, id))
         );
     }
 

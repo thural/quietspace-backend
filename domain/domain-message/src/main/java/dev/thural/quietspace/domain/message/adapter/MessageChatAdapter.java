@@ -38,7 +38,7 @@ public class MessageChatAdapter implements ChatMessagePort {
         request.setSenderId(senderId);
         request.setRecipientId(recipientId);
         request.setText(text);
-        UUID messageId = messageService.addMessage(request).getId();
+        UUID messageId = messageService.addMessage(request).id();
         Message saved = messageRepository.findById(messageId).orElseThrow();
         return toView(saved);
     }

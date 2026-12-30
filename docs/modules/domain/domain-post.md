@@ -26,7 +26,7 @@
 
 | Area | Type | Consumed as |
 |---|---|---|
-| `api/PostQueryPort` (`getPostSummary`, batch `getPostsSummary`) + `api/PostQueryAdapter` + `api/dto/PostSummaryDTO(id,authorId,title,text,photoId)` | Public inbound read port | Cross-domain post reads |
+| `api/PostQueryPort` (`getPostSummary`, batch `getPostsSummary`) + `api/PostQueryAdapter` + `api/dto/PostSummaryDTO` record (`id/authorId/title/text/photoId`) | Public inbound read port | Cross-domain post reads |
 | `adapter/PostCommentAdapter` | Implements comment-owned `CommentPostPort.postExists` | Called by `domain-comment` to validate `postId` |
 | `adapter/PostNotificationAdapter` | Implements notification-owned `NotificationPostPort.findPostOwnerId` | Called by `domain-notification` (uses read-only `authorId` FK view) |
 | `controller/PostController` (`/api/v1/posts`: feed/search/byUser/commented/saved/save/unsave/create/repost/get/put/delete/patch/vote-poll) + `dto/{PostRequest(PollRequest+MultipartFile photoData),PostResponse,PollRequest(dueDate+options),PollResponse(votedOption,voteCount,options),OptionResponse(label+voteShare),VoteRequest,RepostRequest}` | REST feed | Clients |
@@ -39,7 +39,7 @@
 |---|---|
 | `Post` (`title/text/photoId/authorId+User ManyToOne`, `Poll 1:1`, `votePoll()`, `repostBy()`), `Poll`, `PollOption` (`label+votes:List<UUID>`), `PostRepository` (`JpaRepository+JpaSpecificationExecutor`) | Aggregate + persistence (transitional dual mapping: legacy `user` association retained for feed-privacy joins; new code uses `authorId` FK) |
 | `PostService` / `PostServiceImpl` | Author checks, photo persist/delete, comment-cascade, `PostCreatedEvent` publish |
-| `PostMapper` | Entity → `PostResponse/PollResponse` with like/dislike/comment counts resolved via `User/Reaction/Comment` query ports |
+| `PostMapper` | Entity → `PostResponse/PollResponse` with like/dislike/comment counts resolved via `User/Reaction/Comment` query ports; typed `ReactionType.LIKE`/`DISLIKE` filtering |
 | `PostSpecifications` | `visibleToUser()`, `containsText()`, `commentedByUser()` specs |
 | `PostVisibilityProjector` + `PostAuthorVisibility(+Repository)` + `ViewerAuthorAccess(+Repository)` | Denormalized read model + event projector |
 | `health/PostHealthIndicator` | Actuator health |

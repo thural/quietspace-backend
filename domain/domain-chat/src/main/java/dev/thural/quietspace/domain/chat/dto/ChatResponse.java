@@ -1,27 +1,24 @@
 package dev.thural.quietspace.domain.chat.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import dev.thural.quietspace.core.shared.model.BaseResponse;
 import dev.thural.quietspace.domain.user.dto.UserResponse;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.experimental.SuperBuilder;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Getter
-@Setter
-@SuperBuilder
-@NoArgsConstructor
-@AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class ChatResponse extends BaseResponse {
-    
-    private List<UUID> userIds;
-    private List<UserResponse> members;
-    private ChatMessageView recentMessage;
-
+public record ChatResponse(
+        UUID id,
+        Integer version,
+        OffsetDateTime createDate,
+        OffsetDateTime updateDate,
+        List<UUID> userIds,
+        List<UserResponse> members,
+        ChatMessageView recentMessage
+) {
+    public ChatResponse {
+        userIds = userIds == null ? null : List.copyOf(userIds);
+        members = members == null ? null : List.copyOf(members);
+    }
 }

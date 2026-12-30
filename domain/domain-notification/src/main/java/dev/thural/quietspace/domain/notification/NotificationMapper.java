@@ -3,7 +3,6 @@ package dev.thural.quietspace.domain.notification;
 import dev.thural.quietspace.domain.notification.dto.NotificationResponse;
 import dev.thural.quietspace.domain.notification.port.NotificationUserPort;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -16,11 +15,17 @@ public class NotificationMapper {
         // Validates the actor still exists, as before (throws when unknown).
         userPort.findUsernameById(notification.getActorId());
 
-        var response = new NotificationResponse();
-        BeanUtils.copyProperties(notification, response);
-        response.setActorId(notification.getActorId());
-        response.setType(notification.getNotificationType());
-        return response;
+        return new NotificationResponse(
+                notification.getId(),
+                notification.getVersion(),
+                notification.getCreateDate(),
+                notification.getUpdateDate(),
+                notification.getActorId(),
+                notification.getContentId(),
+                notification.getIsSeen(),
+                null,
+                notification.getNotificationType()
+        );
     }
 
 }

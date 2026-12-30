@@ -66,13 +66,13 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(notification.getId());
-        assertThat(result.getActorId()).isEqualTo(actorId);
-        assertThat(result.getContentId()).isEqualTo(notification.getContentId());
-        assertThat(result.getIsSeen()).isEqualTo(notification.getIsSeen());
-        assertThat(result.getType()).isEqualTo(notification.getNotificationType());
-        assertThat(result.getCreateDate()).isEqualTo(notification.getCreateDate());
-        assertThat(result.getUpdateDate()).isEqualTo(notification.getUpdateDate());
+        assertThat(result.id()).isEqualTo(notification.getId());
+        assertThat(result.actorId()).isEqualTo(actorId);
+        assertThat(result.contentId()).isEqualTo(notification.getContentId());
+        assertThat(result.isSeen()).isEqualTo(notification.getIsSeen());
+        assertThat(result.type()).isEqualTo(notification.getNotificationType());
+        assertThat(result.createDate()).isEqualTo(notification.getCreateDate());
+        assertThat(result.updateDate()).isEqualTo(notification.getUpdateDate());
 
         verify(userPort).findUsernameById(actorId);
     }
@@ -100,7 +100,7 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getType()).isEqualTo(NotificationType.COMMENT);
+        assertThat(result.type()).isEqualTo(NotificationType.COMMENT);
 
         verify(userPort).findUsernameById(actorId);
     }
@@ -133,7 +133,7 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getIsSeen()).isTrue();
+        assertThat(result.isSeen()).isTrue();
 
         verify(userPort).findUsernameById(actorId);
     }
@@ -149,7 +149,7 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getIsSeen()).isFalse();
+        assertThat(result.isSeen()).isFalse();
 
         verify(userPort).findUsernameById(actorId);
     }
@@ -163,7 +163,7 @@ class NotificationMapperTest {
         NotificationResponse result = notificationMapper.toResponse(notification);
 
         assertThat(result).isNotNull();
-        assertThat(result.getType()).isEqualTo(type);
+        assertThat(result.type()).isEqualTo(type);
     }
 
     @ParameterizedTest
@@ -194,7 +194,7 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getType()).isNull();
+        assertThat(result.type()).isNull();
 
         verify(userPort).findUsernameById(actorId);
     }
@@ -209,12 +209,12 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getId()).isEqualTo(notification.getId());
-        assertThat(result.getActorId()).isEqualTo(actorId);
-        assertThat(result.getContentId()).isEqualTo(notification.getContentId());
-        assertThat(result.getIsSeen()).isEqualTo(notification.getIsSeen());
-        assertThat(result.getCreateDate()).isEqualTo(notification.getCreateDate());
-        assertThat(result.getUpdateDate()).isEqualTo(notification.getUpdateDate());
+        assertThat(result.id()).isEqualTo(notification.getId());
+        assertThat(result.actorId()).isEqualTo(actorId);
+        assertThat(result.contentId()).isEqualTo(notification.getContentId());
+        assertThat(result.isSeen()).isEqualTo(notification.getIsSeen());
+        assertThat(result.createDate()).isEqualTo(notification.getCreateDate());
+        assertThat(result.updateDate()).isEqualTo(notification.getUpdateDate());
         // BeanUtils.copyProperties should copy all matching fields
 
         verify(userPort).findUsernameById(actorId);
@@ -232,7 +232,7 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getType()).isEqualTo(NotificationType.FOLLOW_REQUEST);
+        assertThat(result.type()).isEqualTo(NotificationType.FOLLOW_REQUEST);
 
         verify(userPort).findUsernameById(actorId);
     }
@@ -249,7 +249,7 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getType()).isEqualTo(NotificationType.MENTION);
+        assertThat(result.type()).isEqualTo(NotificationType.MENTION);
 
         verify(userPort).findUsernameById(actorId);
     }
@@ -265,7 +265,7 @@ class NotificationMapperTest {
 
         // Then
         assertThat(result).isNotNull();
-        assertThat(result.getType()).isEqualTo(NotificationType.COMMENT_REACTION);
+        assertThat(result.type()).isEqualTo(NotificationType.COMMENT_REACTION);
 
         verify(userPort).findUsernameById(actorId);
     }

@@ -234,12 +234,12 @@ public class NotificationEventListener {
     private void sendNotification(UUID recipientId, Notification notification) {
         var response = notificationMapper.toResponse(notification);
         try {
-            log.info("Notified {} user {}", response.getType(), response.getActorId());
+            log.info("Notified {} user {}", response.type(), response.actorId());
             template.convertAndSendToUser(recipientId.toString(), NOTIFICATION_SUBJECT, response);
             int unreadCount = notificationRepository.countByUserIdAndIsSeen(recipientId, false);
             template.convertAndSendToUser(recipientId.toString(), UNREAD_COUNT, unreadCount);
         } catch (Exception e) {
-            log.info("Failed to notify {} user {}", response.getType(), response.getActorId(), e);
+            log.info("Failed to notify {} user {}", response.type(), response.actorId(), e);
         }
     }
 

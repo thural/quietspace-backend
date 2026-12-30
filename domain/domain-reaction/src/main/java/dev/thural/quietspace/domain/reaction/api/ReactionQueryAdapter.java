@@ -1,5 +1,6 @@
 package dev.thural.quietspace.domain.reaction.api;
 
+import dev.thural.quietspace.core.shared.enums.ReactionType;
 import dev.thural.quietspace.domain.reaction.Reaction;
 import dev.thural.quietspace.domain.reaction.ReactionRepository;
 import dev.thural.quietspace.domain.reaction.api.dto.ReactionSummaryDTO;
@@ -33,7 +34,7 @@ public class ReactionQueryAdapter implements ReactionQueryPort {
     }
 
     @Override
-    public long countReactions(UUID contentId, String reactionType) {
+    public long countReactions(UUID contentId, ReactionType reactionType) {
         Integer count = reactionRepository.countByContentIdAndReactionType(contentId, reactionType);
         return count != null ? count : 0;
     }
@@ -45,7 +46,7 @@ public class ReactionQueryAdapter implements ReactionQueryPort {
                 reaction.getUsername(),
                 reaction.getContentId(),
                 reaction.getContentType(),
-                reaction.getReactionType()
+                reaction.getReactionType() == null ? null : reaction.getReactionType().wireValue()
         );
     }
 }
