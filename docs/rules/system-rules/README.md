@@ -27,7 +27,7 @@
 7. **Async state propagation only.** Cross-module state changes go outbox → `domain.events` → idempotent consumer. No direct cross-module service calls for state changes; no dual writes.
 8. **Config is layered and synced.** `.env` (source of truth, gitignored) → `application.yml` → `application-{dev,prod}.yml`. DB/mail/host/port sync points across `.env` ↔ compose ↔ profiles must match; secrets via env/secrets-manager, never committed.
 9. **Observable by default.** Trace propagation (HTTP → outbox → RabbitMQ → consumer → STOMP), `domain.*` metrics (Counter+Timer pairs), per-module `HealthIndicator`, actuator gated (`/actuator/health`, `/actuator/prometheus`), alerts on error rate / outbox lag / projector lag / pinning.
-10. **Contracts first.** REST under `/api/v1` + OpenAPI (`core-web`), WebSocket via STOMP + AsyncAPI (`core-messaging`), `BaseResponse` envelope + `ProblemDetail` errors (`GlobalExceptionHandler`), paged defaults (page 0, size 25, sort `createdAt` desc).
+10. **Contracts first.** REST under `/api/v1` + OpenAPI (`core-web`), WebSocket via STOMP + AsyncAPI (`core-messaging`), `BaseResponse` envelope + sealed `ApiProblem` errors (`GlobalExceptionHandler`), paged defaults (page 0, size 25, sort `createdAt` desc).
 
 ## Canonical references (conflicts: these win)
 

@@ -133,6 +133,15 @@ class UserQueryAdapter implements UserQueryPort {
 - Adapters delegate to **package-private repositories**
 - No domain entities leak across module boundaries
 
+### Data-Oriented Programming Boundary Guidelines
+
+DOP is applied selectively at boundaries where closed variants and immutable data remove illegal states (ADR 007, `docs/plans/dop-conventions.md`):
+
+- **Records** for immutable data: domain events, notification targets, WebSocket commands/server events, operation outcomes, API problems, and read-only response DTOs. Validate invariants in compact constructors and defensively copy collections.
+- **Sealed interfaces + exhaustive switches** for closed variant sets (events, `ChatCommand`/`ChatServerEvent`, `ContentTarget`, `TokenRefreshResult`/`ActivationResult`, `ApiProblem`); omitting `default` makes adding a variant a compile error at every decision point.
+- **Classes remain classes** for JPA entities/repositories, Spring services/listeners/adapters/configuration beans, and SQL read models.
+- **Wire compatibility stays explicit** at adapters/decoders: legacy outbox/broker JSON and DB values are normalized into the sealed/typed models, unknown external event types are rejected, and Jackson polymorphic default typing is never enabled.
+
 ---
 
 ## 3. Inter-Module Communication
@@ -187,17 +196,30 @@ To maintain decoupled domain boundaries, modules communicate **exclusively** thr
 
 ### Pattern B: Domain Events (Asynchronous State Propagation)
 
-**All domain events defined in `core-shared`:**
+**All domain event payloads are defined in `core-eventing`:**
 
 ```java
-// core-shared/src/main/java/.../event/UserRegisteredEvent.java
+public sealed interface DomainEvent
+        permits UserRegisteredEvent, UserDeletedEvent, UserFollowedEvent,
+                UserUnfollowedEvent, UserPrivacyChangedEvent, PostCreatedEvent,
+                CommentCreatedEvent, MessageSentEvent, ReactionAddedEvent {
+}
+
 public record UserRegisteredEvent(
-    UUID eventId,
-    Instant timestamp,
     UUID userId,
     String username,
-    String email
+    String email,
+    String activationCode
 ) implements DomainEvent { }
+
+public record EventEnvelope(
+    UUID eventId,
+    OffsetDateTime occurredAt,
+    String aggregateType,
+    UUID aggregateId,
+    String eventType,
+    DomainEvent payload
+) { }
 ```
 
 #### Event Publication: Transactional Outbox Pattern
@@ -242,10 +264,9 @@ class UserServiceImpl implements UserService {
         User user = User.create(cmd);
         userRepository.save(user);
 
-        // Event persisted atomically with user
-        eventPublisher.publish(new UserRegisteredEvent(
-            UUID.randomUUID(), Instant.now(),
-            user.getId(), user.getUsername(), user.getEmail()
+        // Envelope metadata + event persisted atomically with user
+        eventPublisher.publish("User", user.getId(), new UserRegisteredEvent(
+            user.getId(), user.getUsername(), user.getEmail(), activationCode
         ));
         return user;
     }
@@ -256,25 +277,24 @@ class UserServiceImpl implements UserService {
 
 ```java
 // domain/notification/NotificationEventListener.java
-@Component
-@RequiredArgsConstructor
-class NotificationEventListener {
-    private final ProcessedEventRepository processedEvents;
-    private final NotificationService notificationService;
-
-    @EventListener
-    @Transactional
-    public void handle(UserRegisteredEvent event) {
-        // Idempotency check
-        if (processedEvents.existsByEventId(event.eventId())) {
-            return; // Already processed
-        }
-
-        notificationService.createWelcomeNotification(event.userId());
-
-        // Record processed event
-        processedEvents.save(new ProcessedEvent(event.eventId(), event.getClass().getSimpleName()));
+@EventListener
+@Transactional
+public void onUserRegistered(EventEnvelope envelope) {
+    if (!(envelope.payload() instanceof UserRegisteredEvent event)) {
+        return;
     }
+    if (processedEventRepository.existsByEventIdAndConsumer(envelope.eventId(), "notification")) {
+        return; // Already processed
+    }
+
+    notificationService.createWelcomeNotification(event.userId());
+
+    processedEventRepository.save(ProcessedEvent.builder()
+            .eventId(envelope.eventId())
+            .consumer("notification")
+            .eventType(envelope.eventType())
+            .processedAt(OffsetDateTime.now())
+            .build());
 }
 ```
 
@@ -288,7 +308,7 @@ class NotificationEventListener {
 
 | Event | Publisher | Consumers | Payload |
 |-------|-----------|-----------|---------|
-| `UserRegisteredEvent` | domain-user | domain-notification | userId, username, email |
+| `UserRegisteredEvent` | domain-user | domain-notification | userId, username, email, activationCode |
 | `PostCreatedEvent` | domain-post | domain-notification | postId, authorId, title, text |
 | `CommentCreatedEvent` | domain-comment | domain-notification | commentId, postId, authorId, text |
 | `ReactionAddedEvent` | domain-reaction | domain-notification | reactionId, contentId, contentType, reactionType, actorId |
@@ -537,7 +557,7 @@ The architecture is **pre-wired for microservice extraction**:
 |-----------------|---------------|--------|
 | Database isolation | Separate schemas per domain | ✅ Zero changes |
 | API contracts | Consumer-owned ports (interfaces) | ✅ Becomes service contract |
-| Event contracts | Domain events in `core-shared` | ✅ Becomes message contract |
+| Event contracts | Domain events in `core-eventing` | ✅ Becomes message contract |
 | Async communication | RabbitMQ + outbox | ✅ Infrastructure ready |
 | No shared runtime | Library JARs, no bootJar | ✅ Independent deployable |
 | Config isolation | Module-scoped properties | ✅ Independent config |
@@ -615,7 +635,7 @@ This represents a **production-grade Modular Monolith** that balances the operat
                             │ domain-photo  │  (leaf)
                             └───────────────┘
 
-Events flow: All domains → core-shared events → RabbitMQ → Consumers
+Events flow: All domains → core-eventing events → RabbitMQ → Consumers
 Ports flow:  Consumer defines → Provider implements (reverse dependency)
 ```
 

@@ -55,6 +55,23 @@ Wire compatibility is preserved by decoding legacy JSON shapes into the new seal
 - **Use polymorphic Jackson default typing**: rejected; it couples domain records to wire details and introduces deserialization security and versioning concerns.
 - **Record all DTOs and entities**: rejected; JPA and framework requirements make classes appropriate for entities and mutable request objects.
 
+## Related Changes
+
+Implemented incrementally by phase; see `docs/plans/dop-refactoring.md` and
+`docs/plans/dop-conventions.md` for the execution record and conventions.
+
+| Boundary / module | DOP change |
+|---|---|
+| Domain events (`core-eventing`) | `DomainEvent` sealed interface, immutable event records, separate `EventEnvelope`, legacy-compatible flat JSON decoding in `EventSerializer`, unknown event types rejected |
+| WebSocket protocol (`core-messaging`, `domain-message`) | Separate sealed `ChatCommand` inbound records and `ChatServerEvent` outbound records, typed presence records, exhaustive destination dispatch, failures represented by `CommandRejected` |
+| Notification targeting (`domain-notification`) | Sealed `ContentTarget` with exhaustive recipient resolution; `MessageTarget` rejected explicitly until chat-participant audience logic exists |
+| Auth outcomes (`domain-user`) | Sealed `TokenRefreshResult` and `ActivationResult` outcome records; immutable `AuthResponse` record |
+| Reactions and API DTOs (`core-shared`, `domain-reaction`, `domain-post`, `domain-comment`, `domain-notification`, `domain-message`, `domain-chat`) | Typed `ReactionType` enum with legacy lowercase wire/DB conversion, generic content URNs, typed query port, record API DTOs with preserved JSON shape and defensive list copies |
+| API problems (`core-shared`, `core-web`) | Sealed `ApiProblem` variants with a consistent `timestamp/status/code/message` body, consolidated `GlobalExceptionHandler` mapper, removal of mutable `CustomErrorResponse`/`stackTrace`, legacy single-entry-map serialization for `FieldValidationError` |
+
+JPA entities and repositories, Spring services/listeners/adapters/configuration
+beans, and SQL read models remain classes as defined above.
+
 ## Related ADRs
 - ADR 001: Core/Domain Split Architecture
 - ADR 003: Transactional Outbox Pattern for Domain Events

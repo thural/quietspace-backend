@@ -22,5 +22,5 @@
 
 ## 5. API contracts
 
-- REST: prefix `/api/v1/...`; OpenAPI config in `core-web` (`OpenApiConfig`, bearer scheme); live docs `swagger-ui.html` + `/v3/api-docs`. Responses use the `BaseResponse` envelope; errors via `GlobalExceptionHandler` (`ProblemDetail` + `ErrorResponse` with timestamp/status/error/message/path). Pagination via `PagingProvider`/`PageUtils` defaults (page 0, size 25, sort `createdAt` desc).
+- REST: prefix `/api/v1/...`; OpenAPI config in `core-web` (`OpenApiConfig`, bearer scheme); live docs `swagger-ui.html` + `/v3/api-docs`. Responses use the `BaseResponse` envelope; errors via `GlobalExceptionHandler` returning sealed `ApiProblem` variants with consistent `timestamp/status/code/message` (validation adds typed `errors`; security-filter 401/403 use `ErrorResponse` with timestamp/status/error/message/path). Pagination via `PagingProvider`/`PageUtils` defaults (page 0, size 25, sort `createdAt` desc).
 - WebSocket/STOMP: config + AsyncAPI in `core-messaging` (SpringWolf; docket YAML in app `application.yml`); live UI `springwolf/asyncapi-ui.html` + `/springwolf/docs`. New event pushed to clients = new documented AsyncAPI message + consumer queue binding (Rule 04 §2).

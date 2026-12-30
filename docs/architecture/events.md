@@ -61,6 +61,22 @@ one top-level JSON object.
 - `UserPrivacyChangedEvent.isPrivate` keeps its legacy wire name `"private"`.
 - No Jackson polymorphic default typing is enabled.
 
+### Notification ContentTarget
+`domain-notification` normalizes content references once at the listener/controller boundary via `ContentTarget.parse(String)`:
+
+| Accepted input | Variant |
+|---|---|
+| `urn:quietspace:post` or legacy `POST` | `PostTarget` |
+| `urn:quietspace:comment` or legacy `COMMENT` | `CommentTarget` |
+| `urn:quietspace:message` or legacy `MESSAGE` | `MessageTarget` |
+| `urn:quietspace:user` or legacy `USER` | `UserTarget` |
+
+Unknown or blank input throws `IllegalArgumentException`. Recipient resolution is
+an exhaustive switch over `ContentTarget`: post/comment owners resolve through
+query ports, user targets use the content id, and `MessageTarget` is rejected
+explicitly until chat-participant audience resolution exists (never misrouted as
+`COMMENT`).
+
 ---
 
 ## Envelope Metadata

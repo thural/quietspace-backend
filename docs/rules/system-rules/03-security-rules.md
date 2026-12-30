@@ -12,7 +12,7 @@
 
 - New endpoints default to authenticated; explicitly permit only public ones (auth, health/docs per policy). Method-security over URL-matcher sprawl for object-level checks.
 - WebSocket: `WebSocketSecurityConfig` (CSRF disabled for handshake, CONNECT permit, `/user` prefix); STOMP auth via JWT in headers resolved through `WebSocketUserPort`. Frontend origins via `application.urls.frontend` (`FRONTEND_HOST`/`FRONTEND_PORT`) — keep CORS config and `.env` in sync.
-- Global errors via `core-web` `GlobalExceptionHandler` (`ProblemDetail` + `ErrorResponse`); never leak stack traces or credential/DB details to clients.
+- Global errors via `core-web` `GlobalExceptionHandler` returning sealed `ApiProblem` variants (`timestamp/status/code/message`; filter-level 401/403 use `ErrorResponse`); never leak stack traces, credential/DB details, or raw mail/SQL errors to clients.
 
 ## 3. Secrets & JWT
 

@@ -26,3 +26,12 @@
 - Every feature must keep these swaps configuration/wiring-only: RabbitMQ→Kafka (bootstrap wiring), WebSocket→SSE/long-poll (port impl), read replicas (core-data config), new frontend (CORS/URL config).
 - Signals of divergence: transport class imported in a domain service; broker/queue name hardcoded outside `core-messaging`/config; SQL join reaching into another domain's tables (use ports/events/visibility tables instead — ADR 005).
 - IAM precedent (`extract-domain-iam` plan): splitting a module = package-isolate → port-isolate (`UserCredentialsPort`) → extract module → wire in app → move tests. Follow that sequence; keep Flyway centralized in `app` during splits.
+
+## 5. Data-oriented programming (DOP) boundaries
+
+- Model immutable data with `record`s: domain events, notification targets, WebSocket commands/server events, expected operation outcomes, API problems, and read-only response DTOs. Validate invariants in compact constructors and defensively copy collections into immutable lists.
+- Model closed variant sets with sealed interfaces and handle them with exhaustive `switch` expressions (no `default` over domain-owned sealed types); adding a variant must fail compilation at every decision point. Use record patterns when decisions need component values.
+- Keep inbound and outbound protocol hierarchies separate (`ChatCommand` vs `ChatServerEvent`); client-controlled data must never construct server-only variants. Represent expected failures as explicit result/problem variants instead of partial payloads or mutated objects.
+- Keep JPA entities/repositories, JPA embeddables, Spring services/listeners/adapters/configuration beans, and SQL read models as classes; do not convert them to records.
+- Preserve wire and database compatibility at boundaries: decoders normalize documented legacy shapes into sealed models, unknown external event types are rejected, and Jackson polymorphic default typing is never enabled. Existing outbox/broker JSON, legacy lowercase DB values, and validation error map shapes are preserved through explicit adapters/converters (`EventSerializer`, `ReactionTypeConverter`, `FieldValidationError`).
+- Conventions and rationale: ADR 007, `docs/plans/dop-conventions.md`, `docs/plans/dop-refactoring.md`.
